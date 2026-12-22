@@ -1,0 +1,55 @@
+import SwiftUI
+import UIKit
+
+enum PlannerStyle {
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(
+                red: CGFloat((hex >> 16) & 255) / 255,
+                green: CGFloat((hex >> 8) & 255) / 255,
+                blue: CGFloat(hex & 255) / 255,
+                alpha: 1
+            )
+        })
+    }
+
+    static let background = adaptive(light: 0xF6F2E9, dark: 0x252522)
+    static let surface = adaptive(light: 0xFFFDFA, dark: 0x32332F)
+    static let text = adaptive(light: 0x292D29, dark: 0xF1EFE8)
+    static let secondaryText = adaptive(light: 0x555D56, dark: 0xC0C5BB)
+    static let sage = adaptive(light: 0x476751, dark: 0xA5C9AB)
+    static let sageSurface = adaptive(light: 0xE0EADF, dark: 0x394A3D)
+    static let blue = adaptive(light: 0x506A7B, dark: 0xAAC4D5)
+    static let lavender = adaptive(light: 0x6F6183, dark: 0xC7B7DE)
+
+    static func heading(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .regular, design: .serif)
+    }
+}
+
+struct PlannerCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background(PlannerStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+struct PlannerPage<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) { content }
+                .frame(maxWidth: 640, alignment: .leading)
+                .padding(20)
+                .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(PlannerStyle.text)
+        .background(PlannerStyle.background.ignoresSafeArea())
+    }
+}

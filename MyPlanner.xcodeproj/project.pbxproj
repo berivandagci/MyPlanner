@@ -1,0 +1,365 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		C4BEADF9124774CE15B7E1C6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerRootView.swift";
+			sourceTree = "<group>";
+		};
+		BB0C2341DF4979F542962123 = {
+			isa = PBXBuildFile;
+			fileRef = C4BEADF9124774CE15B7E1C6;
+		};
+		92CB64878AF7AD588103765B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "AppPreferences.swift";
+			sourceTree = "<group>";
+		};
+		5925C4EFF7A886FEF07F6C8C = {
+			isa = PBXBuildFile;
+			fileRef = 92CB64878AF7AD588103765B;
+		};
+		CCCF72138CBCFBBEE73FF43D = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerCalendarView.swift";
+			sourceTree = "<group>";
+		};
+		7A1ABC76D4A4DE588B149CFF = {
+			isa = PBXBuildFile;
+			fileRef = CCCF72138CBCFBBEE73FF43D;
+		};
+		4C73C25E29FCE6DC7DC0C2DB = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "InsightsView.swift";
+			sourceTree = "<group>";
+		};
+		B1E466D91DF5EEDE39A0061F = {
+			isa = PBXBuildFile;
+			fileRef = 4C73C25E29FCE6DC7DC0C2DB;
+		};
+		2A4AF0772BCAB224E87F686A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerSettingsView.swift";
+			sourceTree = "<group>";
+		};
+		7985A20C37DE2F0109759A64 = {
+			isa = PBXBuildFile;
+			fileRef = 2A4AF0772BCAB224E87F686A;
+		};
+		E40DB09DAB9731656DEA3766 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TasksView.swift";
+			sourceTree = "<group>";
+		};
+		98694D3D4B1188EE6820F648 = {
+			isa = PBXBuildFile;
+			fileRef = E40DB09DAB9731656DEA3766;
+		};
+		AA3AD09819C85683EFB75752 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TodayView.swift";
+			sourceTree = "<group>";
+		};
+		08BA59CB51876BABD7AA8B56 = {
+			isa = PBXBuildFile;
+			fileRef = AA3AD09819C85683EFB75752;
+		};
+		16DB58EC4287BF908432F9F2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "MyPlannerApp.swift";
+			sourceTree = "<group>";
+		};
+		5F4DEBD1B335ABCEF44D991B = {
+			isa = PBXBuildFile;
+			fileRef = 16DB58EC4287BF908432F9F2;
+		};
+		847EB73405442C1AE9BF8160 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerStyle.swift";
+			sourceTree = "<group>";
+		};
+		A56ED3A79CEEFF5B4EBFC516 = {
+			isa = PBXBuildFile;
+			fileRef = 847EB73405442C1AE9BF8160;
+		};
+		8BF729FFE074CAEE622C0292 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		1091EC80094F49630E245FC2 = {
+			isa = PBXBuildFile;
+			fileRef = 8BF729FFE074CAEE622C0292;
+		};
+		BDDBABAA3CE971020601F35F = {
+			isa = PBXGroup;
+			children = (
+				13C4608B5138EBE9B3A45A55,
+				8BF729FFE074CAEE622C0292,
+				ED21B4CFFC0B38312E36BD3F,
+				E64DA6756D6CF253E6CA6FFA,
+				16DB58EC4287BF908432F9F2,
+				CBD000ABB6498B81F66B3DD9,
+			);
+			path = "MyPlanner";
+			sourceTree = "<group>";
+		};
+		13C4608B5138EBE9B3A45A55 = {
+			isa = PBXGroup;
+			children = (
+				C4BEADF9124774CE15B7E1C6,
+			);
+			path = "App";
+			sourceTree = "<group>";
+		};
+		ED21B4CFFC0B38312E36BD3F = {
+			isa = PBXGroup;
+			children = (
+				92CB64878AF7AD588103765B,
+			);
+			path = "Data";
+			sourceTree = "<group>";
+		};
+		E64DA6756D6CF253E6CA6FFA = {
+			isa = PBXGroup;
+			children = (
+				DBEF01456755FA81381F9482,
+				A25065577A768DD218AB72AD,
+				3FDCA82F0E342F015A01AE35,
+				2CC66455375A63F4E7CA4248,
+				494974B816A85F474D6E41ED,
+			);
+			path = "Features";
+			sourceTree = "<group>";
+		};
+		DBEF01456755FA81381F9482 = {
+			isa = PBXGroup;
+			children = (
+				CCCF72138CBCFBBEE73FF43D,
+			);
+			path = "Calendar";
+			sourceTree = "<group>";
+		};
+		A25065577A768DD218AB72AD = {
+			isa = PBXGroup;
+			children = (
+				4C73C25E29FCE6DC7DC0C2DB,
+			);
+			path = "Insights";
+			sourceTree = "<group>";
+		};
+		3FDCA82F0E342F015A01AE35 = {
+			isa = PBXGroup;
+			children = (
+				2A4AF0772BCAB224E87F686A,
+			);
+			path = "Settings";
+			sourceTree = "<group>";
+		};
+		2CC66455375A63F4E7CA4248 = {
+			isa = PBXGroup;
+			children = (
+				E40DB09DAB9731656DEA3766,
+			);
+			path = "Tasks";
+			sourceTree = "<group>";
+		};
+		494974B816A85F474D6E41ED = {
+			isa = PBXGroup;
+			children = (
+				AA3AD09819C85683EFB75752,
+			);
+			path = "Today";
+			sourceTree = "<group>";
+		};
+		CBD000ABB6498B81F66B3DD9 = {
+			isa = PBXGroup;
+			children = (
+				847EB73405442C1AE9BF8160,
+			);
+			path = "SharedUI";
+			sourceTree = "<group>";
+		};
+		A8792157CB4F27FB949C035F = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = MyPlanner.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		0A3E27B8CA818264D75C8D81 = {
+			isa = PBXGroup;
+			children = (
+				A8792157CB4F27FB949C035F,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0035FE99EA2940F7FA633A58 = {
+			isa = PBXGroup;
+			children = (
+				BDDBABAA3CE971020601F35F,
+				0A3E27B8CA818264D75C8D81,
+			);
+			sourceTree = "<group>";
+		};
+		878A52FC5FF6A57D50B7B870 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0C2341DF4979F542962123,
+				5925C4EFF7A886FEF07F6C8C,
+				7A1ABC76D4A4DE588B149CFF,
+				B1E466D91DF5EEDE39A0061F,
+				7985A20C37DE2F0109759A64,
+				98694D3D4B1188EE6820F648,
+				08BA59CB51876BABD7AA8B56,
+				5F4DEBD1B335ABCEF44D991B,
+				A56ED3A79CEEFF5B4EBFC516,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		41D311A605520FC7B8B9A980 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1091EC80094F49630E245FC2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2AA269EB967A8853A258BFA = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73EBF6644258C120893E685D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SWIFT_VERSION = 5.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+			};
+			name = Debug;
+		};
+		0B0C687DF8B6B8DC790B519C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SWIFT_VERSION = 5.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		4AA05EC3301949773ED0AC0A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73EBF6644258C120893E685D,
+				0B0C687DF8B6B8DC790B519C,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6C7EFF6369083C8E1F2B1994 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MyPlanner;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = com.myplanner.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		DD75E2CB1C510A828AC72D96 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MyPlanner;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = com.myplanner.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		1D9DA57D20EFD583398AC15A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C7EFF6369083C8E1F2B1994,
+				DD75E2CB1C510A828AC72D96,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		34A04005BCAF206EEC990BD9 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D9DA57D20EFD583398AC15A;
+			buildPhases = (
+				878A52FC5FF6A57D50B7B870,
+				E2AA269EB967A8853A258BFA,
+				41D311A605520FC7B8B9A980,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = MyPlanner;
+			productName = MyPlanner;
+			productReference = A8792157CB4F27FB949C035F;
+			productType = "com.apple.product-type.application";
+		};
+		244210E48437B6556980A702 = {
+			isa = PBXProject;
+			attributes = { LastUpgradeCheck = 1640; };
+			buildConfigurationList = 4AA05EC3301949773ED0AC0A;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = 0035FE99EA2940F7FA633A58;
+			productRefGroup = 0A3E27B8CA818264D75C8D81;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				34A04005BCAF206EEC990BD9,
+			);
+		};
+	};
+	rootObject = 244210E48437B6556980A702;
+}

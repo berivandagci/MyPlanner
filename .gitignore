@@ -1,0 +1,15 @@
+# Xcode build output
+DerivedData/
+build/
+Build/
+*.hmap
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# macOS metadata
+.DS_Store

@@ -4,6 +4,86 @@
 	classes = {};
 	objectVersion = 56;
 	objects = {
+		2A490E8B205ECD997E62BBBE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlanningDay.swift";
+			sourceTree = "<group>";
+		};
+		821464B7124ED27980C44D7F = {
+			isa = PBXBuildFile;
+			fileRef = 2A490E8B205ECD997E62BBBE;
+		};
+		E9147480A9F2C729BCD08A15 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerTask.swift";
+			sourceTree = "<group>";
+		};
+		86375D6D66B9E6B72C93FD44 = {
+			isa = PBXBuildFile;
+			fileRef = E9147480A9F2C729BCD08A15;
+		};
+		A451E8B552F07084AD5CF1C6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "DailyPlan.swift";
+			sourceTree = "<group>";
+		};
+		289F11D382D369B7E61DDD05 = {
+			isa = PBXBuildFile;
+			fileRef = A451E8B552F07084AD5CF1C6;
+		};
+		981058FBF4E27DF96F9ECF01 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlanningHistory.swift";
+			sourceTree = "<group>";
+		};
+		8C73DD288FA17846F2510BF4 = {
+			isa = PBXBuildFile;
+			fileRef = 981058FBF4E27DF96F9ECF01;
+		};
+		A889B5AA759C6165516A52B5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TaskService.swift";
+			sourceTree = "<group>";
+		};
+		0FAD02AF54DA2C459A87404D = {
+			isa = PBXBuildFile;
+			fileRef = A889B5AA759C6165516A52B5;
+		};
+		8802BDD654D1A7B164C514B6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "PlannerFeedback.swift";
+			sourceTree = "<group>";
+		};
+		1D52FE3BABEA543D7E81D865 = {
+			isa = PBXBuildFile;
+			fileRef = 8802BDD654D1A7B164C514B6;
+		};
+		8D683030A223AD79F70FD089 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TaskEditor.swift";
+			sourceTree = "<group>";
+		};
+		CF39FFDD6257F62092302848 = {
+			isa = PBXBuildFile;
+			fileRef = 8D683030A223AD79F70FD089;
+		};
+		32C82E839CEA710C4A79A21A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TaskRow.swift";
+			sourceTree = "<group>";
+		};
+		497C6F3E000F466024A09EB0 = {
+			isa = PBXBuildFile;
+			fileRef = 32C82E839CEA710C4A79A21A;
+		};
 		C4BEADF9124774CE15B7E1C6 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -128,6 +208,11 @@
 		ED21B4CFFC0B38312E36BD3F = {
 			isa = PBXGroup;
 			children = (
+				2A490E8B205ECD997E62BBBE,
+				E9147480A9F2C729BCD08A15,
+				A451E8B552F07084AD5CF1C6,
+				981058FBF4E27DF96F9ECF01,
+				A889B5AA759C6165516A52B5,
 				92CB64878AF7AD588103765B,
 			);
 			path = "Data";
@@ -188,6 +273,9 @@
 		CBD000ABB6498B81F66B3DD9 = {
 			isa = PBXGroup;
 			children = (
+				8802BDD654D1A7B164C514B6,
+				8D683030A223AD79F70FD089,
+				32C82E839CEA710C4A79A21A,
 				847EB73405442C1AE9BF8160,
 			);
 			path = "SharedUI";
@@ -220,6 +308,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				821464B7124ED27980C44D7F,
+				86375D6D66B9E6B72C93FD44,
+				289F11D382D369B7E61DDD05,
+				8C73DD288FA17846F2510BF4,
+				0FAD02AF54DA2C459A87404D,
+				1D52FE3BABEA543D7E81D865,
+				CF39FFDD6257F62092302848,
+				497C6F3E000F466024A09EB0,
 				BB0C2341DF4979F542962123,
 				5925C4EFF7A886FEF07F6C8C,
 				7A1ABC76D4A4DE588B149CFF,

@@ -1,7 +1,29 @@
 import SwiftUI
+import SwiftData
+import Combine
 
 struct TodayView: View {
-    @State private var previewAction: String?
+    @Environment(\.modelContext) private var context
+    @Environment(PlannerFeedback.self) private var feedback
+    @Query private var tasks: [PlannerTask]
+    @Query private var entries: [DailyTaskEntry]
+    @Query private var plans: [DailyPlan]
+    @State private var route: TaskEditorRoute?
+    @State private var note: DailyNoteKind?
+    @State private var currentDay = PlanningDay.key()
+
+    private var service: TaskService { TaskService(context: context) }
+    private var todayTasks: [PlannerTask] {
+        tasks.filter { $0.plannedDay == currentDay && !$0.isCompleted }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+    private func priority(_ task: PlannerTask) -> Int? {
+        entries.first { $0.taskID == task.id && $0.day == currentDay && $0.status == EntryStatus.planned.rawValue }?.priorityPosition
+    }
+    private var priorities: [PlannerTask] {
+        todayTasks.filter { priority($0) != nil }.sorted { (priority($0) ?? 4) < (priority($1) ?? 4) }
+    }
+    private var plan: DailyPlan? { plans.first { $0.day == currentDay } }
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
@@ -24,50 +46,112 @@ struct TodayView: View {
                     .font(.subheadline)
                     .foregroundStyle(PlannerStyle.sage)
             }
-
             PlannerCard {
                 Text("Daily intention").font(.headline)
-                Text("What matters to you today?")
-                    .foregroundStyle(PlannerStyle.secondaryText)
-                Button("Write an intention") { previewAction = "Daily intention" }
+                if let intention = plan?.intention, !intention.isEmpty {
+                    Text(intention)
+                } else {
+                    Text("What matters to you today?")
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                }
+                Button("Edit intention") { note = .intention }
                     .font(.subheadline.weight(.semibold))
             }
-
             PlannerCard {
                 Text("Priorities").font(.headline)
-                Text("Choose up to three things to focus on, if you like.")
-                    .font(.subheadline)
-                    .foregroundStyle(PlannerStyle.secondaryText)
+                if priorities.isEmpty {
+                    Text("Choose up to three tasks from their menu, if you like.")
+                        .font(.subheadline)
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                } else {
+                    ForEach(priorities, id: \.id) { task in row(task) }
+                }
             }
-
             PlannerCard {
                 Text("Today’s tasks").font(.headline)
-                Text("Your tasks for today will appear here.")
-                    .font(.subheadline)
-                    .foregroundStyle(PlannerStyle.secondaryText)
-                Button("Add a task", systemImage: "plus") { previewAction = "Task entry" }
+                let remaining = todayTasks.filter { priority($0) == nil }
+                if remaining.isEmpty {
+                    Text("No other tasks planned for today.")
+                        .font(.subheadline)
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                }
+                ForEach(remaining, id: \.id) { task in row(task) }
+                Button("Add a task", systemImage: "plus") { route = .create(day: currentDay, detailed: false) }
                     .buttonStyle(.borderedProminent)
+                Button("Detailed entry") { route = .create(day: currentDay, detailed: true) }
+                    .font(.subheadline)
             }
-
-            Button("Plan ready", systemImage: "checkmark.circle") { previewAction = "Plan ready" }
-                .buttonStyle(.bordered)
-
             PlannerCard {
                 Text("Daily reflection").font(.headline)
-                Text("A little space to look back on your day.")
-                    .font(.subheadline)
-                    .foregroundStyle(PlannerStyle.secondaryText)
+                if let reflection = plan?.reflection, !reflection.isEmpty {
+                    Text(reflection)
+                } else {
+                    Text("A little space to look back on your day.")
+                        .font(.subheadline)
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                }
+                Button("Edit reflection") { note = .reflection }
+                    .font(.subheadline.weight(.semibold))
             }
         }
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.inline)
-        .alert(previewAction ?? "", isPresented: Binding(
-            get: { previewAction != nil },
-            set: { if !$0 { previewAction = nil } }
-        )) {
-            Button("OK", role: .cancel) { previewAction = nil }
-        } message: {
-            Text("This feature will be available in a later implementation phase.")
+        .sheet(item: $route) { TaskEditor(route: $0) }
+        .sheet(item: $note) { DailyNoteEditor(day: currentDay, kind: $0) }
+        .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
+            currentDay = PlanningDay.key()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            currentDay = PlanningDay.key()
+        }
+    }
+
+    private func row(_ task: PlannerTask) -> some View {
+        TaskRow(task: task, onEdit: { route = .edit(task.id) }, priorityAction: {
+            feedback.perform { try service.setPriority(priority(task) == nil, taskID: task.id) }
+        }, isPriority: priority(task) != nil)
+    }
+}
+
+enum DailyNoteKind: String, Identifiable {
+    case intention, reflection
+    var id: String { rawValue }
+    var title: String { self == .intention ? "Daily intention" : "Daily reflection" }
+}
+
+struct DailyNoteEditor: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlannerFeedback.self) private var feedback
+    @Query private var plans: [DailyPlan]
+    let day: String
+    let kind: DailyNoteKind
+    @State private var text = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField(kind.title, text: $text, axis: .vertical)
+                    .lineLimit(4...12)
+            }
+            .navigationTitle(kind.title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        let service = TaskService(context: context)
+                        if feedback.perform({
+                            try service.saveNote(day: day, intention: kind == .intention ? text : nil,
+                                                 reflection: kind == .reflection ? text : nil)
+                        }) { dismiss() }
+                    }
+                }
+            }
+            .plannerErrorAlert()
+            .onAppear {
+                let plan = plans.first { $0.day == day }
+                text = (kind == .intention ? plan?.intention : plan?.reflection) ?? ""
+            }
         }
     }
 }

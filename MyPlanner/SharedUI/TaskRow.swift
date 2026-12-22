@@ -1,0 +1,73 @@
+import SwiftUI
+import SwiftData
+
+struct TaskRow: View {
+    @Environment(\.modelContext) private var context
+    @Environment(PlannerFeedback.self) private var feedback
+    let task: PlannerTask
+    let onEdit: () -> Void
+    var priorityAction: (() -> Void)? = nil
+    var isPriority = false
+    @State private var confirmingDelete = false
+
+    private var service: TaskService { TaskService(context: context) }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button {
+                if feedback.perform({ try service.setCompleted(!task.isCompleted, taskID: task.id) }),
+                   task.isCompleted {
+                    feedback.offerUndo(for: task.id)
+                }
+            } label: {
+                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(PlannerStyle.sage)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(task.isCompleted ? "Reopen \(task.title)" : "Complete \(task.title)")
+
+            Button(action: onEdit) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(task.title)
+                        .foregroundStyle(PlannerStyle.text)
+                        .strikethrough(task.isCompleted)
+                    if let day = task.dueDay {
+                        Text("Due \(PlanningDay.label(for: day))")
+                            .font(.caption)
+                            .foregroundStyle(PlannerStyle.secondaryText)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+
+            Menu {
+                Button("Edit", systemImage: "pencil", action: onEdit)
+                if let priorityAction {
+                    Button(isPriority ? "Remove priority" : "Make priority", systemImage: "star", action: priorityAction)
+                }
+                if task.plannedDay != nil {
+                    Button("Move to Inbox", systemImage: "tray") {
+                        feedback.perform { try service.moveToInbox(taskID: task.id) }
+                    }
+                }
+                Button("Delete task", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Task actions")
+        }
+        .confirmationDialog("Delete this task?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete task", role: .destructive) {
+                feedback.perform { try service.delete(taskID: task.id) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Historical planning entries will be kept.")
+        }
+    }
+}

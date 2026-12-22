@@ -6,7 +6,11 @@ struct MyPlannerApp: App {
     private let container: ModelContainer?
 
     init() {
-        let schema = Schema([AppPreferences.self])
+        let schema = Schema([
+            AppPreferences.self, PlannerTask.self, TaskCategory.self,
+            DailyPlan.self, DailyTaskEntry.self, PlanningRecord.self,
+            RecoveryRecord.self, DayEvaluation.self
+        ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
         do {
             container = try ModelContainer(for: schema, configurations: [configuration])

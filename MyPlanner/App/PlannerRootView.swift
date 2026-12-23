@@ -171,7 +171,9 @@ private struct PlannerMainView: View {
     }
 
     private func reconcilePlanningHistory() {
-        feedback.perform { try PlanningActivityService(context: modelContext).reconcile() }
+        feedback.perform(failureMessage: "Planning history couldn’t be updated. Please reopen MyPlanner to try again.") {
+            try PlanningActivityService(context: modelContext).reconcile()
+        }
     }
 
     private func tabPage<Content: View>(@ViewBuilder content: () -> Content) -> some View {

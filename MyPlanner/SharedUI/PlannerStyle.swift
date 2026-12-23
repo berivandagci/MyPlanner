@@ -30,6 +30,25 @@ enum PlannerStyle {
     }
 }
 
+private struct PlannerReducedMotion: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.transaction { transaction in
+            if reduceMotion {
+                transaction.animation = nil
+                transaction.disablesAnimations = true
+            }
+        }
+    }
+}
+
+extension View {
+    func respectPlannerReducedMotion() -> some View {
+        modifier(PlannerReducedMotion())
+    }
+}
+
 struct PlanningDayMarker: View {
     let outcome: DayOutcome?
 

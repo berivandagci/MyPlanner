@@ -45,7 +45,9 @@ struct TaskRow: View {
 
     private var completionButton: some View {
             Button {
-                if feedback.perform({ try service.setCompleted(!task.isCompleted, taskID: task.id) }),
+                if feedback.perform(failureMessage: "The task status couldn’t be updated. Please try again.", {
+                    try service.setCompleted(!task.isCompleted, taskID: task.id)
+                }),
                    task.isCompleted {
                     feedback.offerUndo(for: task.id, title: task.title)
                 }

@@ -149,7 +149,8 @@ struct PlannerCalendarView: View {
                 if let intention = plans.first(where: { $0.day == selected })?.intention, !intention.isEmpty {
                     Text(intention).foregroundStyle(PlannerStyle.secondaryText)
                 }
-                Text("\(entries.filter { $0.day == selected }.count) task associations")
+                let count = entries.filter { $0.day == selected }.count
+                Text(count == 0 ? "No tasks recorded for this day. Open the day to plan a task." : "\(count) task associations")
                     .font(.subheadline)
                     .foregroundStyle(PlannerStyle.secondaryText)
                 if dynamicTypeSize >= .xxxLarge {
@@ -324,7 +325,7 @@ struct DayPlanSheet: View {
                     Text("Tasks").font(.headline)
                     let remaining = dayEntries.filter { $0.priorityPosition == nil }
                     if remaining.isEmpty {
-                        Text("No tasks recorded for this day.")
+                        Text("No tasks recorded for this day. Use Quick add to plan one.")
                             .font(.subheadline)
                             .foregroundStyle(PlannerStyle.secondaryText)
                     }

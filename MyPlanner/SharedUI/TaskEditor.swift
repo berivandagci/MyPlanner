@@ -32,6 +32,7 @@ struct TaskEditor: View {
     @State private var time = Date.now
     @State private var showDetails = false
     @State private var loaded = false
+    @State private var loadFailed = false
     @State private var historyEntry: DailyTaskEntry?
     @FocusState private var titleFocused: Bool
 
@@ -44,6 +45,20 @@ struct TaskEditor: View {
 
     var body: some View {
         NavigationStack {
+          Group {
+            if loadFailed {
+                ContentUnavailableView {
+                    Label("Couldn’t load task", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("The task couldn’t be opened. Try again or cancel to return to your tasks.")
+                } actions: {
+                    Button("Try again") {
+                        loadFailed = false
+                        load()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            } else {
             Form {
                 Section {
                     TextField("Task title", text: $draft.title)
@@ -96,6 +111,8 @@ struct TaskEditor: View {
                     }
                 }
             }
+            }
+          }
             .navigationTitle(editingID == nil ? "Add task" : "Edit task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -119,7 +136,7 @@ struct TaskEditor: View {
     }
 
     private func load() {
-        guard !loaded else { return }
+        guard !loaded && !loadFailed else { return }
         switch route {
         case let .create(day, detailed):
             draft = TaskDraft(plannedDay: day)
@@ -127,7 +144,7 @@ struct TaskEditor: View {
             if let day, let date = PlanningDay.date(for: day) { plannedDate = date }
             showDetails = detailed
         case let .edit(id):
-            guard feedback.perform({
+            do {
                 let task = try service.task(id: id)
                 let priority = try service.entries(for: id).contains {
                     $0.day == task.plannedDay && $0.priorityPosition != nil
@@ -146,7 +163,10 @@ struct TaskEditor: View {
                     time = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
                 }
                 showDetails = true
-            }) else { dismiss(); return }
+            } catch {
+                loadFailed = true
+                return
+            }
         case .history:
             dismiss()
             return
@@ -160,7 +180,9 @@ struct TaskEditor: View {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
         draft.timeMinutes = hasPlannedDay && hasTime ? (parts.hour ?? 0) * 60 + (parts.minute ?? 0) : nil
         draft.isPriority = hasPlannedDay && draft.isPriority
-        if feedback.perform({ try service.save(draft, taskID: editingID) }) { dismiss() }
+        if feedback.perform(failureMessage: "The task couldn’t be saved. Your changes are still here. Please try again.", {
+            try service.save(draft, taskID: editingID)
+        }) { dismiss() }
     }
 }
 

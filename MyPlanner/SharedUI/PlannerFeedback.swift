@@ -11,12 +11,14 @@ final class PlannerFeedback {
     var token = UUID()
 
     @discardableResult
-    func perform(_ action: () throws -> Void) -> Bool {
+    func perform(failureMessage: String? = nil, _ action: () throws -> Void) -> Bool {
         do {
             try action()
             return true
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = (error as? LocalizedError)?.errorDescription
+                ?? failureMessage
+                ?? "MyPlanner couldn’t complete this action. Please try again."
             return false
         }
     }
@@ -51,7 +53,7 @@ struct PlannerErrorAlert: ViewModifier {
     @Environment(PlannerFeedback.self) private var feedback
 
     func body(content: Content) -> some View {
-        content.alert("Couldn’t save", isPresented: Binding(
+        content.alert("Couldn’t complete action", isPresented: Binding(
             get: { feedback.errorMessage != nil },
             set: { if !$0 { feedback.errorMessage = nil } }
         )) {

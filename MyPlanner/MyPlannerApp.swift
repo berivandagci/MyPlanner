@@ -6,6 +6,7 @@ struct MyPlannerApp: App {
     var body: some Scene {
         WindowGroup {
             PlannerStoreRoot()
+                .respectPlannerReducedMotion()
         }
     }
 }

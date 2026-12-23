@@ -108,8 +108,8 @@ struct TodayView: View {
             }
             PlannerCard {
                 Text("Priorities").font(.headline).accessibilityAddTraits(.isHeader)
-                if priorities.isEmpty && guidance {
-                    Text("Choose up to three tasks from their menu, if you like.")
+                if priorities.isEmpty {
+                    Text(guidance ? "Choose up to three tasks from their menu, if you like." : "No priorities selected.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 } else {
@@ -121,8 +121,8 @@ struct TodayView: View {
             PlannerCard {
                 Text("Today’s tasks").font(.headline).accessibilityAddTraits(.isHeader)
                 let remaining = todayTasks.filter { positions[$0.id] == nil }
-                if remaining.isEmpty && guidance {
-                    Text("No other tasks planned for today.")
+                if remaining.isEmpty {
+                    Text(todayTasks.isEmpty ? "No tasks planned for today. Add a task when you’re ready." : "No other tasks planned for today.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }

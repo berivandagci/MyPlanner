@@ -100,7 +100,7 @@ struct InsightsView: View {
                     legend("Unplanned", outcome: .missed)
                 }
                 if monthEvaluations.isEmpty {
-                    Text("No planning history recorded for this month yet.")
+                    Text("No planning history recorded for this month yet. Plan your day in Today to start tracking consistency.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }

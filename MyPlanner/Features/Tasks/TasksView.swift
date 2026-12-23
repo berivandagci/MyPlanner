@@ -67,9 +67,13 @@ struct TasksView: View {
 
             switch section {
             case .inbox:
-                taskGroup(matching.filter { !$0.isCompleted && $0.plannedDay == nil }, empty: "Your Inbox is clear.")
+                taskGroup(matching.filter { !$0.isCompleted && $0.plannedDay == nil }, empty: "Your Inbox is clear. Use Quick add to capture a task.")
             case .scheduled:
-                if days.isEmpty { emptyMessage("No matching scheduled tasks.") }
+                if days.isEmpty {
+                    emptyMessage(search.isEmpty && !filters.isActive
+                        ? "No scheduled tasks yet. Add a task and choose a planned date."
+                        : "No matching scheduled tasks. Try changing your search or filters.")
+                }
                 ForEach(days.filter { day in
                     day == today || day == tomorrow
                 }, id: \.self) { day in
@@ -95,9 +99,9 @@ struct TasksView: View {
                 Button("Review earlier tasks", systemImage: "clock") { reviewingEarlier = true }
                     .disabled(!tasks.contains { !$0.isCompleted && ($0.plannedDay.map { $0 < today } ?? false) })
                 taskGroup(matching.filter { !$0.isCompleted && ($0.plannedDay.map { $0 < today } ?? false) },
-                          empty: "No unfinished tasks from earlier days.")
+                          empty: "No unfinished tasks from earlier days. Tasks left on a previous day will appear here.")
             case .completed:
-                taskGroup(matching.filter(\.isCompleted), empty: "Completed tasks will appear here.")
+                taskGroup(matching.filter(\.isCompleted), empty: "Completed tasks will appear here when you finish a task.")
             }
         }
         .navigationTitle("Tasks")
@@ -170,7 +174,7 @@ struct TasksView: View {
 
     @ViewBuilder private func taskGroup(_ tasks: [PlannerTask], empty: String) -> some View {
         if tasks.isEmpty {
-            emptyMessage(search.isEmpty && !filters.isActive ? empty : "No matching tasks.")
+            emptyMessage(search.isEmpty && !filters.isActive ? empty : "No matching tasks. Try changing your search or filters.")
         } else {
             PlannerCard {
                 LazyVStack(alignment: .leading, spacing: 8) {

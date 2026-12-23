@@ -1,7 +1,10 @@
 import Foundation
 import SwiftData
 
-// Storage only. The planning and recovery engine is introduced in Phase 3.
+enum DayOutcome: String {
+    case active, recovery, missed
+}
+
 @Model
 final class PlanningRecord {
     var id: UUID

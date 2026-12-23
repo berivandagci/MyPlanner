@@ -93,6 +93,11 @@ struct TaskService {
             let oldDay = task.plannedDay
             let newDay = draft.plannedDay
             var taskEntries = try entries(for: task.id)
+            let oldPriority = taskEntries.first { $0.day == oldDay }?.priorityPosition != nil
+            let changed = taskID == nil || task.title != title || oldDay != newDay ||
+                task.dueDay != draft.dueDay || task.timeMinutes != draft.timeMinutes ||
+                task.notes != draft.notes || task.categoryID != draft.categoryID ||
+                (newDay != nil && oldPriority != draft.isPriority)
             if oldDay != newDay, let oldDay,
                let previous = taskEntries.first(where: { $0.day == oldDay }) {
                 previous.status = (newDay == nil ? EntryStatus.removed : .moved).rawValue
@@ -131,6 +136,11 @@ struct TaskService {
                 } else {
                     entry.priorityPosition = nil
                 }
+            }
+            let now = Date.now
+            let today = PlanningDay.key(for: now)
+            if changed && (oldDay == today || newDay == today) {
+                try PlanningActivityService(context: context).recordTodayInTransaction(now: now)
             }
         }
     }
@@ -188,8 +198,14 @@ struct TaskService {
     func saveNote(day: String, intention: String? = nil, reflection: String? = nil) throws {
         try saveChanges {
             let plan = try plan(for: day)
+            let changed = (intention.map { $0 != plan.intention } ?? false) ||
+                (reflection.map { $0 != plan.reflection } ?? false)
             if let intention { plan.intention = intention }
             if let reflection { plan.reflection = reflection }
+            let now = Date.now
+            if changed && day == PlanningDay.key(for: now) {
+                try PlanningActivityService(context: context).recordTodayInTransaction(now: now)
+            }
         }
     }
 

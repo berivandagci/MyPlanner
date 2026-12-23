@@ -8,6 +8,7 @@ struct TodayView: View {
     @Query private var tasks: [PlannerTask]
     @Query private var entries: [DailyTaskEntry]
     @Query private var plans: [DailyPlan]
+    @Query private var evaluations: [DayEvaluation]
     @State private var route: TaskEditorRoute?
     @State private var note: DailyNoteKind?
     @State private var currentDay = PlanningDay.key()
@@ -24,6 +25,10 @@ struct TodayView: View {
         todayTasks.filter { priority($0) != nil }.sorted { (priority($0) ?? 4) < (priority($1) ?? 4) }
     }
     private var plan: DailyPlan? { plans.first { $0.day == currentDay } }
+    private var streak: StreakState { StreakState(evaluations: evaluations) }
+    private var todayOutcome: DayOutcome? {
+        evaluations.first(where: { $0.day == currentDay }).flatMap { DayOutcome(rawValue: $0.outcome) }
+    }
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
@@ -45,6 +50,21 @@ struct TodayView: View {
                 Label("Your daily planning space", systemImage: "leaf")
                     .font(.subheadline)
                     .foregroundStyle(PlannerStyle.sage)
+                if streak.current > 0 {
+                    Label("\(streak.current) planning days", systemImage: "flame")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                }
+            }
+            if todayOutcome == .active {
+                Label("Today’s plan is recorded", systemImage: "checkmark.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(PlannerStyle.sage)
+            } else if todayOutcome == nil {
+                Button("Plan ready", systemImage: "checkmark.circle") {
+                    feedback.perform { try PlanningActivityService(context: context).planReady() }
+                }
+                .buttonStyle(.bordered)
             }
             PlannerCard {
                 Text("Daily intention").font(.headline)

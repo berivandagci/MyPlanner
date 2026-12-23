@@ -1,8 +1,11 @@
 import SwiftUI
 import SwiftData
+import UIKit
+import Combine
 
 struct PlannerRootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var preferences: [AppPreferences]
     @State private var showingSettings = false
     @State private var feedback = PlannerFeedback()
@@ -67,8 +70,25 @@ struct PlannerRootView: View {
                 try? modelContext.save()
             }
             feedback.perform { try TaskService(context: modelContext).seedCategoriesIfNeeded() }
+            reconcilePlanningHistory()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { reconcilePlanningHistory() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            reconcilePlanningHistory()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            reconcilePlanningHistory()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            reconcilePlanningHistory()
         }
         .environment(feedback)
+    }
+
+    private func reconcilePlanningHistory() {
+        feedback.perform { try PlanningActivityService(context: modelContext).reconcile() }
     }
 
     private func tabPage<Content: View>(@ViewBuilder content: () -> Content) -> some View {

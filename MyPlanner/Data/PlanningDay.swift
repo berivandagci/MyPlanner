@@ -25,4 +25,12 @@ enum PlanningDay {
         guard let date = date(for: key) else { return key }
         return date.formatted(date: .abbreviated, time: .omitted)
     }
+
+    // Advance civil dates independently of daylight saving and travel.
+    static func next(after key: String) -> String? {
+        let utc = TimeZone(secondsFromGMT: 0)!
+        guard let date = date(for: key, timeZone: utc),
+              let next = calendar(in: utc).date(byAdding: .day, value: 1, to: date) else { return nil }
+        return self.key(for: next, timeZone: utc)
+    }
 }

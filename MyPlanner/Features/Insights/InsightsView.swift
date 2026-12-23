@@ -72,6 +72,7 @@ struct InsightsView: View {
                 Label("Planning overview", systemImage: "leaf")
                     .font(.headline)
                     .foregroundStyle(PlannerStyle.sage)
+                    .accessibilityAddTraits(.isHeader)
                 LabeledContent("Current streak", value: "\(streak.current) days")
                 LabeledContent("Longest streak", value: "\(streak.best) days")
                 Divider()
@@ -87,7 +88,7 @@ struct InsightsView: View {
 
     private var rhythmCard: some View {
         PlannerCard {
-                Text("Planning rhythm").font(.headline)
+                Text("Planning rhythm").font(.headline).accessibilityAddTraits(.isHeader)
                 Text(monthTitle)
                     .font(.subheadline)
                     .foregroundStyle(PlannerStyle.secondaryText)
@@ -107,7 +108,7 @@ struct InsightsView: View {
 
     private var recoveryCard: some View {
         PlannerCard {
-                Text("Recovery").font(.headline)
+                Text("Recovery").font(.headline).accessibilityAddTraits(.isHeader)
                 if streak.current == 0 {
                     Text("A new streak starts with one recovery day available.")
                         .foregroundStyle(PlannerStyle.secondaryText)

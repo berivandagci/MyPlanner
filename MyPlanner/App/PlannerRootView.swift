@@ -82,7 +82,10 @@ private struct PlannerMainView: View {
                     Spacer()
                     Button("Undo") { feedback.undo(using: TaskService(context: modelContext)) }
                         .fontWeight(.semibold)
+                        .accessibilityLabel("Undo completion of \(feedback.undoTaskTitle ?? "task")")
+                        .accessibilityHint("Reopens the task.")
                 }
+                .accessibilityElement(children: .contain)
                 .padding(16)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 .padding(.horizontal, 20)
@@ -91,8 +94,13 @@ private struct PlannerMainView: View {
         }
         .task(id: feedback.token) {
             guard feedback.undoTaskID != nil else { return }
-            try? await Task.sleep(for: .seconds(5))
-            if !Task.isCancelled { feedback.undoTaskID = nil }
+            let duration = UIAccessibility.isVoiceOverRunning ? 20 : 5
+            do {
+                try await Task.sleep(for: .seconds(duration))
+                if !Task.isCancelled { feedback.dismissUndo() }
+            } catch {
+                // A newer Undo notification replaces this one.
+            }
         }
         .plannerErrorAlert()
         .fullScreenCover(isPresented: Binding(

@@ -18,7 +18,7 @@ struct TaskRow: View {
             Button {
                 if feedback.perform({ try service.setCompleted(!task.isCompleted, taskID: task.id) }),
                    task.isCompleted {
-                    feedback.offerUndo(for: task.id)
+                    feedback.offerUndo(for: task.id, title: task.title)
                 }
             } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
@@ -28,6 +28,8 @@ struct TaskRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(task.isCompleted ? "Reopen \(task.title)" : "Complete \(task.title)")
+            .accessibilityValue(task.isCompleted ? "Completed" : "Not completed")
+            .accessibilityHint(task.isCompleted ? "Marks this task as open." : "Marks this task as completed.")
 
             Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 3) {

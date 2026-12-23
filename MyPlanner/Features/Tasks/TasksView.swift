@@ -136,10 +136,13 @@ struct TasksView: View {
 
     private func scheduledGroup(_ day: String) -> some View {
         PlannerCard {
-            DisclosureGroup(day == today ? "Today" : "Tomorrow", isExpanded: expansion(for: day)) {
+            DisclosureGroup(isExpanded: expansion(for: day)) {
                 ForEach(sorted(scheduled.filter { $0.plannedDay == day }), id: \.id) { task in
                     row(task)
                 }
+            } label: {
+                Text(day == today ? "Today" : "Tomorrow")
+                    .accessibilityAddTraits(.isHeader)
             }
         }
     }

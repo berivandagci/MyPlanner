@@ -140,7 +140,9 @@ struct PlannerCalendarView: View {
             .font(.subheadline)
 
             PlannerCard {
-                Text(PlanningDay.label(for: selected)).font(.headline)
+                Text(PlanningDay.label(for: selected))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 if let intention = plans.first(where: { $0.day == selected })?.intention, !intention.isEmpty {
                     Text(intention).foregroundStyle(PlannerStyle.secondaryText)
                 }

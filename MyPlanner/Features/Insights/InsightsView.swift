@@ -75,7 +75,8 @@ struct InsightsView: View {
                     .accessibilityAddTraits(.isHeader)
                 statRow("Current streak", value: "\(streak.current) days")
                 statRow("Longest streak", value: "\(streak.best) days")
-                Divider()
+                Rectangle().fill(PlannerStyle.separator).frame(height: 1)
+                    .accessibilityHidden(true)
                 monthNavigation
                 Text("Planned on \(plannedCount) days")
                     .font(.system(.title2, design: .serif))
@@ -280,12 +281,7 @@ struct InsightsView: View {
     }
 
     @ViewBuilder private func dayMarker(_ outcome: DayOutcome?) -> some View {
-        switch outcome {
-        case .active: Circle().fill(PlannerStyle.sageSurface)
-        case .recovery: Circle().stroke(PlannerStyle.lavender, lineWidth: 1.5)
-        case .missed: Circle().stroke(PlannerStyle.secondaryText.opacity(0.35), lineWidth: 1)
-        case nil: Color.clear
-        }
+        PlanningDayMarker(outcome: outcome)
     }
 
     private func outcomeName(_ outcome: DayOutcome?, day: String, today: String) -> String {

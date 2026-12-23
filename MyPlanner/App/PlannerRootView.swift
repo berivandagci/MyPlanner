@@ -128,6 +128,7 @@ private struct PlannerMainView: View {
             }
             .plannerErrorAlert()
             .environment(feedback)
+            .preferredColorScheme(colorScheme)
         }
         .sheet(isPresented: $showingSettings) {
             NavigationStack {
@@ -142,6 +143,7 @@ private struct PlannerMainView: View {
             .plannerErrorAlert()
             .environment(feedback)
             .environment(reminders)
+            .preferredColorScheme(colorScheme)
         }
         .task {
             await reminders.refresh(context: modelContext)

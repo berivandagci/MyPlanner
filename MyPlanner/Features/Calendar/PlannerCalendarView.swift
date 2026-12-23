@@ -219,14 +219,12 @@ struct PlannerCalendarView: View {
                     .font(.subheadline.weight(isToday || selected == day ? .semibold : .regular))
                     .frame(width: 32, height: 32)
                     .background {
-                        if state == .active {
-                            Circle().fill(PlannerStyle.sageSurface)
-                        }
+                        PlanningDayMarker(outcome: state)
                     }
                     .overlay {
-                        if state == .recovery { Circle().stroke(PlannerStyle.lavender, lineWidth: 1.5) }
                         if isToday || selected == day {
-                            Circle().stroke(PlannerStyle.sage, lineWidth: 1)
+                            Circle().strokeBorder(PlannerStyle.sage, lineWidth: 1.5)
+                                .padding(-2)
                         }
                     }
                 Circle()

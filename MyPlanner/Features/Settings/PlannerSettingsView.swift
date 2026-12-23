@@ -50,10 +50,12 @@ struct PlannerSettingsView: View {
                     Text("Dark").tag("dark")
                 }
             }
+            .listRowBackground(PlannerStyle.surface)
             Section("Planning") {
                 Toggle("Show planning suggestions", isOn: guidance)
                 NavigationLink("Categories") { CategorySettingsView() }
             }
+            .listRowBackground(PlannerStyle.surface)
             ReminderSettingsSection()
             Section("Data") {
                 Button("Export Data", systemImage: "square.and.arrow.up") {
@@ -62,11 +64,15 @@ struct PlannerSettingsView: View {
                 Button("Delete All Data", role: .destructive) { confirmingDeletion = true }
                 if preparingExport { ProgressView("Preparing JSON export…") }
             }
+            .listRowBackground(PlannerStyle.surface)
             .disabled(preparingExport)
             Section("About") {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
             }
+            .listRowBackground(PlannerStyle.surface)
         }
+        .scrollContentBackground(.hidden)
+        .background(PlannerStyle.background)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: .json,
@@ -184,6 +190,7 @@ private struct ReminderSettingsSection: View {
                 .disabled(reminders.busy)
             }
         }
+        .listRowBackground(PlannerStyle.surface)
         .task {
             await reminders.refresh(context: context)
         }
@@ -209,8 +216,9 @@ struct CategorySettingsView: View {
                     name = category.name
                     showingEditor = true
                 } label: {
-                    Text(category.name).foregroundStyle(.primary)
+                    Text(category.name).foregroundStyle(PlannerStyle.text)
                 }
+                .listRowBackground(PlannerStyle.surface)
                 .swipeActions {
                     Button("Remove", role: .destructive) { deletingID = category.id }
                 }
@@ -225,7 +233,10 @@ struct CategorySettingsView: View {
                 name = ""
                 showingEditor = true
             }
+            .listRowBackground(PlannerStyle.surface)
         }
+        .scrollContentBackground(.hidden)
+        .background(PlannerStyle.background)
         .navigationTitle("Categories")
         .toolbar { EditButton() }
         .alert(editingID == nil ? "Add category" : "Rename category", isPresented: $showingEditor) {

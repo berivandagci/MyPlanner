@@ -23,9 +23,31 @@ enum PlannerStyle {
     static let sageSurface = adaptive(light: 0xE0EADF, dark: 0x394A3D)
     static let blue = adaptive(light: 0x506A7B, dark: 0xAAC4D5)
     static let lavender = adaptive(light: 0x6F6183, dark: 0xC7B7DE)
+    static let separator = adaptive(light: 0xD4D9CF, dark: 0x50534C)
 
     static func heading(_ size: CGFloat) -> Font {
         .system(size: size, weight: .regular, design: .serif)
+    }
+}
+
+struct PlanningDayMarker: View {
+    let outcome: DayOutcome?
+
+    var body: some View {
+        ZStack {
+            switch outcome {
+            case .active:
+                Circle().fill(PlannerStyle.sageSurface)
+                Circle().strokeBorder(PlannerStyle.sage, lineWidth: 1)
+            case .recovery:
+                Circle().strokeBorder(PlannerStyle.lavender, lineWidth: 1.5)
+            case .missed:
+                Circle().strokeBorder(PlannerStyle.secondaryText, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+            case nil:
+                Color.clear
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

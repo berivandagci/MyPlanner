@@ -43,7 +43,7 @@ struct OnboardingView: View {
             HStack(spacing: 8) {
                 ForEach(pages.indices, id: \.self) { index in
                     Capsule()
-                        .fill(index == page ? PlannerStyle.sage : PlannerStyle.secondaryText.opacity(0.25))
+                        .fill(index == page ? PlannerStyle.sage : PlannerStyle.secondaryText)
                         .frame(width: index == page ? 24 : 8, height: 8)
                 }
             }

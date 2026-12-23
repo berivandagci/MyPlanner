@@ -4,6 +4,36 @@
 	classes = {};
 	objectVersion = 56;
 	objects = {
+		3DE546F2369AF0F42AB5BE61 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "OnboardingView.swift";
+			sourceTree = "<group>";
+		};
+		F3FE5820138085190FFBAAA0 = {
+			isa = PBXBuildFile;
+			fileRef = 3DE546F2369AF0F42AB5BE61;
+		};
+		C15BAC3B84ABCFE6C58099D2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ReminderService.swift";
+			sourceTree = "<group>";
+		};
+		77D3B3F05CD958E166D1541A = {
+			isa = PBXBuildFile;
+			fileRef = C15BAC3B84ABCFE6C58099D2;
+		};
+		CA5295FADDB71517EEA1CAE2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "DataManagementService.swift";
+			sourceTree = "<group>";
+		};
+		0EDD569D6E0F92F23D89DD95 = {
+			isa = PBXBuildFile;
+			fileRef = CA5295FADDB71517EEA1CAE2;
+		};
 		89E0E56BCA158925B1FD3BF0 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -210,6 +240,7 @@
 		13C4608B5138EBE9B3A45A55 = {
 			isa = PBXGroup;
 			children = (
+				3DE546F2369AF0F42AB5BE61,
 				C4BEADF9124774CE15B7E1C6,
 			);
 			path = "App";
@@ -218,6 +249,8 @@
 		ED21B4CFFC0B38312E36BD3F = {
 			isa = PBXGroup;
 			children = (
+				C15BAC3B84ABCFE6C58099D2,
+				CA5295FADDB71517EEA1CAE2,
 				89E0E56BCA158925B1FD3BF0,
 				2A490E8B205ECD997E62BBBE,
 				E9147480A9F2C729BCD08A15,
@@ -319,6 +352,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F3FE5820138085190FFBAAA0,
+				77D3B3F05CD958E166D1541A,
+				0EDD569D6E0F92F23D89DD95,
 				A4906D865084B4D17EC8E154,
 				821464B7124ED27980C44D7F,
 				86375D6D66B9E6B72C93FD44,

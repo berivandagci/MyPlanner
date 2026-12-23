@@ -51,6 +51,18 @@ struct PlannerRootView: View {
             if !Task.isCancelled { feedback.undoTaskID = nil }
         }
         .plannerErrorAlert()
+        .fullScreenCover(isPresented: Binding(
+            get: { preferences.first.map { !$0.onboardingCompleted } ?? false },
+            set: { _ in }
+        )) {
+            OnboardingView {
+                guard let preference = preferences.first else { return }
+                preference.onboardingCompleted = true
+                feedback.perform { try modelContext.save() }
+            }
+            .plannerErrorAlert()
+            .environment(feedback)
+        }
         .sheet(isPresented: $showingSettings) {
             NavigationStack {
                 PlannerSettingsView()
@@ -74,6 +86,9 @@ struct PlannerRootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { reconcilePlanningHistory() }
+        }
+        .onChange(of: preferences.first?.onboardingCompleted) { _, completed in
+            if completed == false { showingSettings = false }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             reconcilePlanningHistory()

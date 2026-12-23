@@ -226,7 +226,7 @@ private enum DayPlanRoute: Identifiable {
     }
 }
 
-private struct DayPlanSheet: View {
+struct DayPlanSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlannerFeedback.self) private var feedback

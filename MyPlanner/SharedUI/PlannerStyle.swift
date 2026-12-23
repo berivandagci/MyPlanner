@@ -19,6 +19,7 @@ enum PlannerStyle {
     static let text = adaptive(light: 0x292D29, dark: 0xF1EFE8)
     static let secondaryText = adaptive(light: 0x555D56, dark: 0xC0C5BB)
     static let sage = adaptive(light: 0x476751, dark: 0xA5C9AB)
+    static let onSage = adaptive(light: 0xFFFFFF, dark: 0x202B22)
     static let sageSurface = adaptive(light: 0xE0EADF, dark: 0x394A3D)
     static let blue = adaptive(light: 0x506A7B, dark: 0xAAC4D5)
     static let lavender = adaptive(light: 0x6F6183, dark: 0xC7B7DE)
@@ -44,7 +45,7 @@ struct PlannerPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) { content }
+            LazyVStack(alignment: .leading, spacing: 20) { content }
                 .frame(maxWidth: 640, alignment: .leading)
                 .padding(20)
                 .frame(maxWidth: .infinity)

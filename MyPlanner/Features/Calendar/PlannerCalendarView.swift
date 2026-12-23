@@ -20,6 +20,7 @@ private enum CalendarRoute: Identifiable {
 }
 
 struct PlannerCalendarView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var evaluations: [DayEvaluation]
     @Query private var entries: [DailyTaskEntry]
     @Query private var plans: [DailyPlan]
@@ -100,8 +101,22 @@ struct PlannerCalendarView: View {
                     }
                     .accessibilityLabel("Next period")
                 }
-                let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
-                LazyVGrid(columns: columns, spacing: 6) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    ForEach(cells.compactMap { $0 }, id: \.self) { day in
+                        Button {
+                            selected = day
+                            if let date = PlanningDay.date(for: day) { anchor = date }
+                            route = .day(day)
+                        } label: {
+                            Text(dayAccessibility(day, outcome: outcome(day),
+                                hasPlan: entries.contains { $0.day == day && $0.status == EntryStatus.planned.rawValue },
+                                isToday: day == PlanningDay.key()))
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                    }
+                } else {
+                  let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+                  LazyVGrid(columns: columns, spacing: 6) {
                     ForEach(Array(weekdays.enumerated()), id: \.offset) { _, name in
                         Text(name)
                             .font(.caption.weight(.medium))
@@ -115,6 +130,7 @@ struct PlannerCalendarView: View {
                             Color.clear.frame(height: 44).accessibilityHidden(true)
                         }
                     }
+                  }
                 }
             }
             Button("Return to today", systemImage: "location.circle") {
@@ -194,6 +210,7 @@ struct PlannerCalendarView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(dayAccessibility(day, outcome: state, hasPlan: hasPlan, isToday: isToday))
+        .accessibilityAddTraits(selected == day ? .isSelected : [])
     }
 
     private func dayAccessibility(_ day: String, outcome: DayOutcome?, hasPlan: Bool, isToday: Bool) -> String {
@@ -288,6 +305,7 @@ struct DayPlanSheet: View {
                     ForEach(remaining, id: \.id) { entry in entryRow(entry) }
                     Button("Quick add", systemImage: "plus") { route = .create(day, false) }
                         .buttonStyle(.borderedProminent)
+                        .foregroundStyle(PlannerStyle.onSage)
                     Button("Detailed entry") { route = .create(day, true) }
                         .font(.subheadline)
                 }

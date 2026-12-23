@@ -11,11 +11,14 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        GeometryReader { geometry in
+          ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
             HStack {
                 Spacer()
                 Button("Skip") { onFinish() }
                     .font(.subheadline.weight(.medium))
+                    .frame(minHeight: 44)
             }
             Spacer(minLength: 16)
             Image(systemName: pages[page].symbol)
@@ -55,11 +58,15 @@ struct OnboardingView: View {
                     if page == pages.count - 1 { onFinish() } else { page += 1 }
                 }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(PlannerStyle.onSage)
             }
+            }
+            .frame(minHeight: max(0, geometry.size.height - 56))
+            .padding(28)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
+          }
         }
-        .padding(28)
-        .frame(maxWidth: 640)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(PlannerStyle.text)
         .background(PlannerStyle.background.ignoresSafeArea())
         .tint(PlannerStyle.sage)

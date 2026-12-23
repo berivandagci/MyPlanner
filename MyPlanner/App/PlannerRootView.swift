@@ -5,6 +5,50 @@ import Combine
 
 struct PlannerRootView: View {
     @Environment(\.modelContext) private var modelContext
+    @State private var ready = false
+    @State private var initializationFailed = false
+
+    var body: some View {
+        Group {
+            if ready {
+                PlannerMainView()
+            } else if initializationFailed {
+                ContentUnavailableView {
+                    Label("Couldn’t prepare MyPlanner", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Your local data has been kept. Please try again.")
+                } actions: {
+                    Button("Try again") { prepareStore() }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else {
+                ProgressView("Preparing MyPlanner…")
+            }
+        }
+        .task {
+            if !ready && !initializationFailed { prepareStore() }
+        }
+    }
+
+    private func prepareStore() {
+        do {
+            if try modelContext.fetch(FetchDescriptor<AppPreferences>()).isEmpty {
+                modelContext.insert(AppPreferences())
+                try modelContext.save()
+            }
+            try TaskService(context: modelContext).seedCategoriesIfNeeded()
+            try PlanningActivityService(context: modelContext).reconcile()
+            initializationFailed = false
+            ready = true
+        } catch {
+            modelContext.rollback()
+            initializationFailed = true
+        }
+    }
+}
+
+private struct PlannerMainView: View {
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Query private var preferences: [AppPreferences]
     @State private var showingSettings = false
@@ -58,7 +102,12 @@ struct PlannerRootView: View {
             OnboardingView {
                 guard let preference = preferences.first else { return }
                 preference.onboardingCompleted = true
-                feedback.perform { try modelContext.save() }
+                do {
+                    try modelContext.save()
+                } catch {
+                    modelContext.rollback()
+                    feedback.errorMessage = "Your onboarding preference couldn’t be saved. Please try again."
+                }
             }
             .plannerErrorAlert()
             .environment(feedback)
@@ -75,14 +124,6 @@ struct PlannerRootView: View {
             .tint(PlannerStyle.sage)
             .plannerErrorAlert()
             .environment(feedback)
-        }
-        .task {
-            if preferences.isEmpty {
-                modelContext.insert(AppPreferences())
-                try? modelContext.save()
-            }
-            feedback.perform { try TaskService(context: modelContext).seedCategoriesIfNeeded() }
-            reconcilePlanningHistory()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { reconcilePlanningHistory() }

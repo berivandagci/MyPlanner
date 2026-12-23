@@ -12,6 +12,7 @@ private struct CategoryCount: Identifiable {
 }
 
 struct InsightsView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var evaluations: [DayEvaluation]
     @Query private var tasks: [PlannerTask]
     @Query(sort: \TaskCategory.sortOrder) private var categories: [TaskCategory]
@@ -187,6 +188,24 @@ struct InsightsView: View {
     }
 
     private var rhythmGrid: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ForEach(monthCells.compactMap { $0 }.filter { $0 <= PlanningDay.key() }, id: \.self) { day in
+                    let outcome = monthEvaluations.first(where: { $0.day == day }).flatMap { DayOutcome(rawValue: $0.outcome) }
+                    Button {
+                        selectedDay = InsightDay(id: day)
+                    } label: {
+                        Text("\(PlanningDay.label(for: day)), \(outcomeName(outcome, day: day, today: PlanningDay.key()))")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                }
+            } else {
+                compactRhythmGrid
+            }
+        }
+    }
+
+    private var compactRhythmGrid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 4) {
             ForEach(Array(weekdayLabels.enumerated()), id: \.offset) { _, label in
                 Text(label)

@@ -12,6 +12,7 @@ private enum TaskSection: String, CaseIterable, Identifiable {
 }
 
 struct TasksView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var context
     @Environment(PlannerFeedback.self) private var feedback
     @Query private var tasks: [PlannerTask]
@@ -37,10 +38,13 @@ struct TasksView: View {
 
     var body: some View {
         PlannerPage {
-            Picker("Task section", selection: $section) {
-                ForEach(TaskSection.allCases) { item in Text(item.rawValue).tag(item) }
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    sectionPicker.pickerStyle(.menu)
+                } else {
+                    sectionPicker.pickerStyle(.segmented)
+                }
             }
-            .pickerStyle(.segmented)
             if filters.isActive {
                 HStack {
                     Text("Filters applied").font(.subheadline)
@@ -71,8 +75,10 @@ struct TasksView: View {
                         DisclosureGroup("Upcoming", isExpanded: expansion(for: "upcoming")) {
                             ForEach(upcoming, id: \.self) { day in
                                 DisclosureGroup(PlanningDay.label(for: day), isExpanded: expansion(for: day)) {
-                                    ForEach(sorted(scheduled.filter { $0.plannedDay == day }), id: \.id) { task in
-                                        row(task)
+                                    LazyVStack(alignment: .leading, spacing: 8) {
+                                        ForEach(sorted(scheduled.filter { $0.plannedDay == day }), id: \.id) { task in
+                                            row(task)
+                                        }
                                     }
                                 }
                             }
@@ -114,6 +120,12 @@ struct TasksView: View {
         tasks.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
+    private var sectionPicker: some View {
+        Picker("Task section", selection: $section) {
+            ForEach(TaskSection.allCases) { item in Text(item.rawValue).tag(item) }
+        }
+    }
+
     private func row(_ task: PlannerTask) -> some View {
         TaskRow(task: task, onEdit: { route = .edit(task.id) }, showPlannedDay: section == .earlier || section == .completed)
     }
@@ -137,7 +149,9 @@ struct TasksView: View {
             emptyMessage(search.isEmpty && !filters.isActive ? empty : "No matching tasks.")
         } else {
             PlannerCard {
-                ForEach(sorted(tasks), id: \.id) { task in row(task) }
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    ForEach(sorted(tasks), id: \.id) { task in row(task) }
+                }
             }
         }
     }

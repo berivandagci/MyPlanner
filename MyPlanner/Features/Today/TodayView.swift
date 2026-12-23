@@ -5,6 +5,7 @@ import Combine
 struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlannerFeedback.self) private var feedback
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var tasks: [PlannerTask]
     @Query private var entries: [DailyTaskEntry]
     @Query private var plans: [DailyPlan]
@@ -24,11 +25,12 @@ struct TodayView: View {
         tasks.filter { $0.plannedDay == currentDay && !$0.isCompleted }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
-    private func priority(_ task: PlannerTask) -> Int? {
-        entries.first { $0.taskID == task.id && $0.day == currentDay && $0.status == EntryStatus.planned.rawValue }?.priorityPosition
-    }
-    private var priorities: [PlannerTask] {
-        todayTasks.filter { priority($0) != nil }.sorted { (priority($0) ?? 4) < (priority($1) ?? 4) }
+    private var priorityPositions: [UUID: Int] {
+        var positions: [UUID: Int] = [:]
+        for entry in entries where entry.day == currentDay && entry.status == EntryStatus.planned.rawValue {
+            if let position = entry.priorityPosition { positions[entry.taskID] = position }
+        }
+        return positions
     }
     private var plan: DailyPlan? { plans.first { $0.day == currentDay } }
     private var streak: StreakState { StreakState(evaluations: evaluations) }
@@ -46,6 +48,9 @@ struct TodayView: View {
 
     var body: some View {
         PlannerPage {
+            let positions = priorityPositions
+            let priorities = todayTasks.filter { positions[$0.id] != nil }
+                .sorted { (positions[$0.id] ?? 4) < (positions[$1.id] ?? 4) }
             VStack(alignment: .leading, spacing: 8) {
                 Text(Date.now, format: .dateTime.weekday(.wide).month(.wide).day())
                     .font(.subheadline.weight(.medium))
@@ -94,7 +99,7 @@ struct TodayView: View {
             }
             if guidance || !(plan?.intention.isEmpty ?? true) {
               PlannerCard {
-                Text("Daily intention").font(.headline)
+                Text("Daily intention").font(.headline).accessibilityAddTraits(.isHeader)
                 if let intention = plan?.intention, !intention.isEmpty {
                     Text(intention)
                 } else if guidance {
@@ -106,28 +111,32 @@ struct TodayView: View {
               }
             }
             PlannerCard {
-                Text("Priorities").font(.headline)
+                Text("Priorities").font(.headline).accessibilityAddTraits(.isHeader)
                 if priorities.isEmpty && guidance {
                     Text("Choose up to three tasks from their menu, if you like.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 } else {
-                    ForEach(priorities, id: \.id) { task in row(task) }
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        ForEach(priorities, id: \.id) { task in row(task, priority: positions[task.id]) }
+                    }
                 }
             }
             PlannerCard {
-                Text("Today’s tasks").font(.headline)
-                let remaining = todayTasks.filter { priority($0) == nil }
+                Text("Today’s tasks").font(.headline).accessibilityAddTraits(.isHeader)
+                let remaining = todayTasks.filter { positions[$0.id] == nil }
                 if remaining.isEmpty && guidance {
                     Text("No other tasks planned for today.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }
-                ForEach(remaining, id: \.id) { task in row(task) }
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(remaining, id: \.id) { task in row(task, priority: nil) }
+                }
             }
             if guidance || !(plan?.reflection.isEmpty ?? true) {
               PlannerCard {
-                Text("Daily reflection").font(.headline)
+                Text("Daily reflection").font(.headline).accessibilityAddTraits(.isHeader)
                 if let reflection = plan?.reflection, !reflection.isEmpty {
                     Text(reflection)
                 } else if guidance {
@@ -141,27 +150,19 @@ struct TodayView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            HStack {
-                Button("Add a task", systemImage: "plus") {
-                    route = .create(day: currentDay, detailed: false)
-                }
-                .buttonStyle(.borderedProminent)
-                Spacer()
-                Menu {
-                    Button("Detailed entry", systemImage: "square.and.pencil") {
-                        route = .create(day: currentDay, detailed: true)
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading) {
+                        addButton
+                        optionsMenu
                     }
-                    Button("Daily intention", systemImage: "text.alignleft") { note = .intention }
-                    Button("Daily reflection", systemImage: "book") { note = .reflection }
-                    if earlierCount > 0 {
-                        Button("Review earlier tasks", systemImage: "clock") { reviewingEarlier = true }
+                } else {
+                    HStack {
+                        addButton
+                        Spacer()
+                        optionsMenu
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.title2)
-                        .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("Today options")
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 6)
@@ -180,10 +181,37 @@ struct TodayView: View {
         }
     }
 
-    private func row(_ task: PlannerTask) -> some View {
+    private var addButton: some View {
+        Button("Add a task", systemImage: "plus") {
+            route = .create(day: currentDay, detailed: false)
+        }
+        .buttonStyle(.borderedProminent)
+        .foregroundStyle(PlannerStyle.onSage)
+    }
+
+    private var optionsMenu: some View {
+        Menu {
+            Button("Detailed entry", systemImage: "square.and.pencil") {
+                route = .create(day: currentDay, detailed: true)
+            }
+            Button("Daily intention", systemImage: "text.alignleft") { note = .intention }
+            Button("Daily reflection", systemImage: "book") { note = .reflection }
+            if earlierCount > 0 {
+                Button("Review earlier tasks", systemImage: "clock") { reviewingEarlier = true }
+            }
+        } label: {
+            Label("Today options", systemImage: "ellipsis.circle")
+                .labelStyle(.iconOnly)
+                .font(.title2)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityLabel("Today options")
+    }
+
+    private func row(_ task: PlannerTask, priority: Int?) -> some View {
         TaskRow(task: task, onEdit: { route = .edit(task.id) }, priorityAction: {
-            feedback.perform { try service.setPriority(priority(task) == nil, taskID: task.id) }
-        }, isPriority: priority(task) != nil)
+            feedback.perform { try service.setPriority(priority == nil, taskID: task.id) }
+        }, isPriority: priority != nil)
     }
 }
 

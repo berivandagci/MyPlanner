@@ -54,6 +54,7 @@ struct TaskRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .accessibilityHint("Opens task details")
 
             Menu {
                 Button("Edit", systemImage: "pencil", action: onEdit)

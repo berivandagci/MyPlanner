@@ -33,6 +33,7 @@ struct TaskEditor: View {
     @State private var showDetails = false
     @State private var loaded = false
     @State private var historyEntry: DailyTaskEntry?
+    @FocusState private var titleFocused: Bool
 
     private var editingID: UUID? {
         if case let .edit(id) = route { return id }
@@ -47,6 +48,7 @@ struct TaskEditor: View {
                 Section {
                     TextField("Task title", text: $draft.title)
                         .textInputAutocapitalization(.sentences)
+                        .focused($titleFocused)
                 }
                 Section {
                     DisclosureGroup("Task details", isExpanded: $showDetails) {
@@ -109,7 +111,10 @@ struct TaskEditor: View {
                 HistoryTitleEditor(entryID: entry.id, title: entry.title)
             }
             .plannerErrorAlert()
-            .onAppear { load() }
+            .onAppear {
+                load()
+                if case .create = route { titleFocused = true }
+            }
         }
     }
 

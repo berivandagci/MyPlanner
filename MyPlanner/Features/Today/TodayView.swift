@@ -9,11 +9,17 @@ struct TodayView: View {
     @Query private var entries: [DailyTaskEntry]
     @Query private var plans: [DailyPlan]
     @Query private var evaluations: [DayEvaluation]
+    @Query private var preferences: [AppPreferences]
     @State private var route: TaskEditorRoute?
     @State private var note: DailyNoteKind?
+    @State private var reviewingEarlier = false
     @State private var currentDay = PlanningDay.key()
 
     private var service: TaskService { TaskService(context: context) }
+    private var guidance: Bool { preferences.first?.showsPlanningGuidance ?? true }
+    private var earlierCount: Int {
+        tasks.filter { !$0.isCompleted && ($0.plannedDay.map { $0 < currentDay } ?? false) }.count
+    }
     private var todayTasks: [PlannerTask] {
         tasks.filter { $0.plannedDay == currentDay && !$0.isCompleted }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
@@ -47,13 +53,33 @@ struct TodayView: View {
                 Text(greeting)
                     .font(.system(.largeTitle, design: .serif))
                     .accessibilityAddTraits(.isHeader)
-                Label("Your daily planning space", systemImage: "leaf")
-                    .font(.subheadline)
-                    .foregroundStyle(PlannerStyle.sage)
+                if guidance {
+                    Label("Your daily planning space", systemImage: "leaf")
+                        .font(.subheadline)
+                        .foregroundStyle(PlannerStyle.sage)
+                }
                 if streak.current > 0 {
                     Label("\(streak.current) planning days", systemImage: "flame")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(PlannerStyle.secondaryText)
+                }
+            }
+            if guidance && earlierCount > 0 && preferences.first?.deferredReviewDay != currentDay {
+                PlannerCard {
+                    Text("\(earlierCount) unfinished tasks from earlier days")
+                        .font(.headline)
+                    Text("Review them when you’re ready.")
+                        .font(.subheadline)
+                        .foregroundStyle(PlannerStyle.secondaryText)
+                    HStack {
+                        Button("Review tasks") { reviewingEarlier = true }
+                            .buttonStyle(.bordered)
+                        Button("Later") {
+                            guard let preference = preferences.first else { return }
+                            preference.deferredReviewDay = currentDay
+                            feedback.perform { try context.save() }
+                        }
+                    }
                 }
             }
             if todayOutcome == .active {
@@ -66,20 +92,22 @@ struct TodayView: View {
                 }
                 .buttonStyle(.bordered)
             }
-            PlannerCard {
+            if guidance || !(plan?.intention.isEmpty ?? true) {
+              PlannerCard {
                 Text("Daily intention").font(.headline)
                 if let intention = plan?.intention, !intention.isEmpty {
                     Text(intention)
-                } else {
+                } else if guidance {
                     Text("What matters to you today?")
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }
                 Button("Edit intention") { note = .intention }
                     .font(.subheadline.weight(.semibold))
+              }
             }
             PlannerCard {
                 Text("Priorities").font(.headline)
-                if priorities.isEmpty {
+                if priorities.isEmpty && guidance {
                     Text("Choose up to three tasks from their menu, if you like.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
@@ -90,34 +118,60 @@ struct TodayView: View {
             PlannerCard {
                 Text("Today’s tasks").font(.headline)
                 let remaining = todayTasks.filter { priority($0) == nil }
-                if remaining.isEmpty {
+                if remaining.isEmpty && guidance {
                     Text("No other tasks planned for today.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }
                 ForEach(remaining, id: \.id) { task in row(task) }
-                Button("Add a task", systemImage: "plus") { route = .create(day: currentDay, detailed: false) }
-                    .buttonStyle(.borderedProminent)
-                Button("Detailed entry") { route = .create(day: currentDay, detailed: true) }
-                    .font(.subheadline)
             }
-            PlannerCard {
+            if guidance || !(plan?.reflection.isEmpty ?? true) {
+              PlannerCard {
                 Text("Daily reflection").font(.headline)
                 if let reflection = plan?.reflection, !reflection.isEmpty {
                     Text(reflection)
-                } else {
+                } else if guidance {
                     Text("A little space to look back on your day.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
                 }
                 Button("Edit reflection") { note = .reflection }
                     .font(.subheadline.weight(.semibold))
+              }
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Button("Add a task", systemImage: "plus") {
+                    route = .create(day: currentDay, detailed: false)
+                }
+                .buttonStyle(.borderedProminent)
+                Spacer()
+                Menu {
+                    Button("Detailed entry", systemImage: "square.and.pencil") {
+                        route = .create(day: currentDay, detailed: true)
+                    }
+                    Button("Daily intention", systemImage: "text.alignleft") { note = .intention }
+                    Button("Daily reflection", systemImage: "book") { note = .reflection }
+                    if earlierCount > 0 {
+                        Button("Review earlier tasks", systemImage: "clock") { reviewingEarlier = true }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title2)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Today options")
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 6)
+            .background(PlannerStyle.background)
         }
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $route) { TaskEditor(route: $0) }
         .sheet(item: $note) { DailyNoteEditor(day: currentDay, kind: $0) }
+        .sheet(isPresented: $reviewingEarlier) { EarlierTaskReview() }
         .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
             currentDay = PlanningDay.key()
         }

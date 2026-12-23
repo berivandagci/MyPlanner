@@ -8,6 +8,7 @@ struct TaskRow: View {
     let onEdit: () -> Void
     var priorityAction: (() -> Void)? = nil
     var isPriority = false
+    var showPlannedDay = false
     @State private var confirmingDelete = false
 
     private var service: TaskService { TaskService(context: context) }
@@ -33,6 +34,17 @@ struct TaskRow: View {
                     Text(task.title)
                         .foregroundStyle(PlannerStyle.text)
                         .strikethrough(task.isCompleted)
+                    if showPlannedDay, let day = task.plannedDay {
+                        Text(PlanningDay.label(for: day))
+                            .font(.caption)
+                            .foregroundStyle(PlannerStyle.secondaryText)
+                    }
+                    if let minutes = task.timeMinutes,
+                       let time = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) {
+                        Text(time, format: .dateTime.hour().minute())
+                            .font(.caption)
+                            .foregroundStyle(PlannerStyle.secondaryText)
+                    }
                     if let day = task.dueDay {
                         Text("Due \(PlanningDay.label(for: day))")
                             .font(.caption)

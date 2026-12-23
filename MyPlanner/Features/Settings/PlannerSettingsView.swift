@@ -3,6 +3,7 @@ import SwiftData
 
 struct PlannerSettingsView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(PlannerFeedback.self) private var feedback
     @Query private var preferences: [AppPreferences]
 
     private var appearance: Binding<String> {
@@ -11,7 +12,18 @@ struct PlannerSettingsView: View {
             set: { value in
                 guard let preference = preferences.first else { return }
                 preference.appearance = value
-                try? modelContext.save()
+                feedback.perform { try modelContext.save() }
+            }
+        )
+    }
+
+    private var guidance: Binding<Bool> {
+        Binding(
+            get: { preferences.first?.showsPlanningGuidance ?? true },
+            set: { value in
+                guard let preference = preferences.first else { return }
+                preference.showsPlanningGuidance = value
+                feedback.perform { try modelContext.save() }
             }
         )
     }
@@ -26,6 +38,7 @@ struct PlannerSettingsView: View {
                 }
             }
             Section("Planning") {
+                Toggle("Show planning suggestions", isOn: guidance)
                 NavigationLink("Categories") { CategorySettingsView() }
             }
         }

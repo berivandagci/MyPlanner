@@ -12,6 +12,7 @@ private struct DataOperationFeedback {
 struct PlannerSettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(PlannerFeedback.self) private var feedback
+    @Environment(ReminderState.self) private var reminders
     @Query private var preferences: [AppPreferences]
     @State private var exporting = false
     @State private var exportDocument: PlannerExportDocument?
@@ -62,6 +63,7 @@ struct PlannerSettingsView: View {
                     prepareExport()
                 }
                 Button("Delete All Data", role: .destructive) { confirmingDeletion = true }
+                    .disabled(reminders.busy)
                 if preparingExport { ProgressView("Preparing JSON export…") }
             }
             .listRowBackground(PlannerStyle.surface)
@@ -126,6 +128,10 @@ struct PlannerSettingsView: View {
     }
 
     private func deleteData() {
+        guard !reminders.busy else {
+            dataFeedback = DataOperationFeedback(title: "Deletion unavailable", message: "Please wait for the reminder update to finish, then try again.")
+            return
+        }
         do {
             try DataManagementService(context: modelContext).deleteAll()
             dataFeedback = DataOperationFeedback(title: "Data deleted", message: "Your data was deleted and the default categories were restored.")

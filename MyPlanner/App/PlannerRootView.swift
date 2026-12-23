@@ -154,9 +154,6 @@ private struct PlannerMainView: View {
                 Task { await reminders.refresh(context: modelContext) }
             }
         }
-        .onChange(of: preferences.first?.onboardingCompleted) { _, completed in
-            if completed == false { showingSettings = false }
-        }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             reconcilePlanningHistory()
         }

@@ -84,31 +84,19 @@ struct PlannerSettingsView: View {
 
 private struct ReminderSettingsSection: View {
     @Environment(\.modelContext) private var context
-    @Environment(PlannerFeedback.self) private var feedback
+    @Environment(ReminderState.self) private var reminders
     @Environment(\.openURL) private var openURL
     @Query private var preferences: [AppPreferences]
-    @State private var authorization: UNAuthorizationStatus = .notDetermined
-    @State private var busy = false
-
-    private var service: ReminderService { ReminderService(context: context) }
 
     var body: some View {
         Section("Reminders") {
             Toggle("Daily planning reminder", isOn: Binding(
                 get: { preferences.first?.remindersEnabled ?? false },
                 set: { enabled in
-                    guard let preference = preferences.first else { return }
-                    if enabled {
-                        run {
-                            _ = try await service.enable(preference: preference)
-                            authorization = await service.authorizationStatus()
-                        }
-                    } else {
-                        feedback.perform { try service.disable(preference: preference) }
-                    }
+                    Task { await reminders.setEnabled(enabled, context: context) }
                 }
             ))
-            .disabled(busy)
+            .disabled(reminders.busy)
             if let preference = preferences.first, preference.remindersEnabled {
                 DatePicker("Reminder time", selection: Binding(
                     get: {
@@ -118,35 +106,39 @@ private struct ReminderSettingsSection: View {
                     set: { date in
                         let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
                         let minutes = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
-                        run { try await service.updateTime(minutes, preference: preference) }
+                        Task { await reminders.setTime(minutes, context: context) }
                     }
                 ), displayedComponents: .hourAndMinute)
-                .disabled(busy)
+                .disabled(reminders.busy)
             }
-            if authorization == .denied {
-                Text("Notifications are disabled for MyPlanner in iOS Settings.")
+            if reminders.authorization == .denied {
+                Text("Notifications are blocked in iOS Settings. Daily reminders are paused until permission is restored.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button("Open iOS Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
+            } else if reminders.authorization == .notDetermined {
+                Text("MyPlanner will ask for notification permission when you enable reminders.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else if let status = reminders.authorization, ReminderService.canNotify(status) {
+                Text("Notification permission is granted.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            if let error = reminders.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button("Retry reminder setup") {
+                    Task { await reminders.refresh(context: context) }
+                }
+                .disabled(reminders.busy)
             }
         }
         .task {
-            authorization = await service.authorizationStatus()
-            if authorization == .denied, let preference = preferences.first, preference.remindersEnabled {
-                feedback.perform { try service.disable(preference: preference) }
-            }
-        }
-    }
-
-    private func run(_ action: @escaping @MainActor () async throws -> Void) {
-        guard !busy else { return }
-        busy = true
-        Task { @MainActor in
-            defer { busy = false }
-            do { try await action() }
-            catch { feedback.errorMessage = error.localizedDescription }
+            await reminders.refresh(context: context)
         }
     }
 }

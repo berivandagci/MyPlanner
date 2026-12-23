@@ -53,6 +53,7 @@ private struct PlannerMainView: View {
     @Query private var preferences: [AppPreferences]
     @State private var showingSettings = false
     @State private var feedback = PlannerFeedback()
+    @State private var reminders = ReminderState()
 
     private var colorScheme: ColorScheme? {
         switch preferences.first?.appearance {
@@ -103,6 +104,14 @@ private struct PlannerMainView: View {
             }
         }
         .plannerErrorAlert()
+        .alert("Daily reminder unavailable", isPresented: Binding(
+            get: { reminders.errorMessage != nil && !showingSettings },
+            set: { if !$0 { reminders.clearError() } }
+        )) {
+            Button("OK", role: .cancel) { reminders.clearError() }
+        } message: {
+            Text(reminders.errorMessage ?? "")
+        }
         .fullScreenCover(isPresented: Binding(
             get: { preferences.first.map { !$0.onboardingCompleted } ?? false },
             set: { _ in }
@@ -132,9 +141,16 @@ private struct PlannerMainView: View {
             .tint(PlannerStyle.sage)
             .plannerErrorAlert()
             .environment(feedback)
+            .environment(reminders)
+        }
+        .task {
+            await reminders.refresh(context: modelContext)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { reconcilePlanningHistory() }
+            if phase == .active {
+                reconcilePlanningHistory()
+                Task { await reminders.refresh(context: modelContext) }
+            }
         }
         .onChange(of: preferences.first?.onboardingCompleted) { _, completed in
             if completed == false { showingSettings = false }
@@ -149,6 +165,7 @@ private struct PlannerMainView: View {
             reconcilePlanningHistory()
         }
         .environment(feedback)
+        .environment(reminders)
     }
 
     private func reconcilePlanningHistory() {

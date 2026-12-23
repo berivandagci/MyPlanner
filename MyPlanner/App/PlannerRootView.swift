@@ -113,7 +113,7 @@ private struct PlannerMainView: View {
             Text(reminders.errorMessage ?? "")
         }
         .fullScreenCover(isPresented: Binding(
-            get: { preferences.first.map { !$0.onboardingCompleted } ?? false },
+            get: { !showingSettings && (preferences.first.map { !$0.onboardingCompleted } ?? false) },
             set: { _ in }
         )) {
             OnboardingView {

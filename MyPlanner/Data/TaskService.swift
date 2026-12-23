@@ -41,6 +41,7 @@ enum TaskServiceError: LocalizedError {
 @MainActor
 struct TaskService {
     let context: ModelContext
+    static let suggestedCategoryNames = ["Personal", "Work", "Study", "Health", "Other"]
 
     private func saveChanges(_ changes: () throws -> Void) throws {
         do {
@@ -214,7 +215,7 @@ struct TaskService {
         guard let preference = preferences.first, !preference.categoriesSeeded else { return }
         try saveChanges {
             if try context.fetch(FetchDescriptor<TaskCategory>()).isEmpty {
-                for (index, name) in ["Personal", "Work", "Study", "Health", "Other"].enumerated() {
+                for (index, name) in Self.suggestedCategoryNames.enumerated() {
                     context.insert(TaskCategory(name: name, sortOrder: index))
                 }
             }

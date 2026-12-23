@@ -86,11 +86,10 @@ struct PlannerArchive: Encodable {
     }
 }
 
-@MainActor
-struct DataManagementService {
-    let context: ModelContext
-
+@ModelActor
+actor PlannerArchiveExporter {
     func export() throws -> Data {
+        let context = modelContext
         let tasks = try context.fetch(FetchDescriptor<PlannerTask>()).map {
             PlannerArchive.TaskItem(id: $0.id, title: $0.title, plannedDay: $0.plannedDay,
                                     dueDay: $0.dueDay, timeMinutes: $0.timeMinutes, notes: $0.notes,
@@ -131,6 +130,11 @@ struct DataManagementService {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(archive)
     }
+}
+
+@MainActor
+struct DataManagementService {
+    let context: ModelContext
 
     func deleteAll() throws {
         do {
@@ -142,14 +146,18 @@ struct DataManagementService {
             try remove(RecoveryRecord.self)
             try remove(DayEvaluation.self)
             try remove(AppPreferences.self)
-            context.insert(AppPreferences())
+            let preferences = AppPreferences()
+            preferences.categoriesSeeded = true
+            context.insert(preferences)
+            for (index, name) in TaskService.suggestedCategoryNames.enumerated() {
+                context.insert(TaskCategory(name: name, sortOrder: index))
+            }
             try context.save()
         } catch {
             context.rollback()
             throw error
         }
         ReminderService(context: context).cancelAll()
-        try TaskService(context: context).seedCategoriesIfNeeded()
     }
 
     private func remove<T: PersistentModel>(_ type: T.Type) throws {

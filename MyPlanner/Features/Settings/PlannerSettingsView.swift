@@ -4,6 +4,11 @@ import UserNotifications
 import UIKit
 import UniformTypeIdentifiers
 
+private struct DataOperationFeedback {
+    let title: String
+    let message: String
+}
+
 struct PlannerSettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(PlannerFeedback.self) private var feedback
@@ -11,6 +16,8 @@ struct PlannerSettingsView: View {
     @State private var exporting = false
     @State private var exportDocument: PlannerExportDocument?
     @State private var confirmingDeletion = false
+    @State private var preparingExport = false
+    @State private var dataFeedback: DataOperationFeedback?
 
     private var appearance: Binding<String> {
         Binding(
@@ -50,14 +57,12 @@ struct PlannerSettingsView: View {
             ReminderSettingsSection()
             Section("Data") {
                 Button("Export Data", systemImage: "square.and.arrow.up") {
-                    if feedback.perform({
-                        exportDocument = PlannerExportDocument(data: try DataManagementService(context: modelContext).export())
-                    }) {
-                        exporting = true
-                    }
+                    prepareExport()
                 }
                 Button("Delete All Data", role: .destructive) { confirmingDeletion = true }
+                if preparingExport { ProgressView("Preparing JSON export…") }
             }
+            .disabled(preparingExport)
             Section("About") {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
             }
@@ -66,18 +71,60 @@ struct PlannerSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(isPresented: $exporting, document: exportDocument, contentType: .json,
                       defaultFilename: "MyPlanner-\(PlanningDay.key())") { result in
-            if case let .failure(error) = result, (error as? CocoaError)?.code != .userCancelled {
-                feedback.errorMessage = error.localizedDescription
+            switch result {
+            case .success:
+                dataFeedback = DataOperationFeedback(title: "Export complete", message: "Your JSON archive was saved.")
+            case let .failure(error):
+                if (error as? CocoaError)?.code != .userCancelled {
+                    dataFeedback = DataOperationFeedback(title: "Export failed", message: "The archive couldn’t be saved. Please try again.")
+                }
             }
+            exportDocument = nil
         }
         .confirmationDialog("Permanently delete all MyPlanner data?", isPresented: $confirmingDeletion,
                             titleVisibility: .visible) {
             Button("Delete All Data", role: .destructive) {
-                feedback.perform { try DataManagementService(context: modelContext).deleteAll() }
+                deleteData()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Tasks, plans, reflections and planning history will be permanently removed. This cannot be undone.")
+        }
+        .alert(dataFeedback?.title ?? "", isPresented: Binding(
+            get: { dataFeedback != nil },
+            set: { if !$0 { dataFeedback = nil } }
+        )) {
+            Button("OK", role: .cancel) { dataFeedback = nil }
+        } message: {
+            Text(dataFeedback?.message ?? "")
+        }
+    }
+
+    private func prepareExport() {
+        guard !preparingExport else { return }
+        preparingExport = true
+        let container = modelContext.container
+        Task { @MainActor in
+            defer { preparingExport = false }
+            do {
+                let data = try await Task.detached(priority: .userInitiated) {
+                    let exporter = PlannerArchiveExporter(modelContainer: container)
+                    return try await exporter.export()
+                }.value
+                exportDocument = PlannerExportDocument(data: data)
+                exporting = true
+            } catch {
+                dataFeedback = DataOperationFeedback(title: "Export failed", message: "MyPlanner couldn’t prepare your JSON archive. Please try again.")
+            }
+        }
+    }
+
+    private func deleteData() {
+        do {
+            try DataManagementService(context: modelContext).deleteAll()
+            dataFeedback = DataOperationFeedback(title: "Data deleted", message: "Your data was deleted and the default categories were restored.")
+        } catch {
+            dataFeedback = DataOperationFeedback(title: "Deletion failed", message: "MyPlanner couldn’t finish deleting your data. Please try again.")
         }
     }
 }

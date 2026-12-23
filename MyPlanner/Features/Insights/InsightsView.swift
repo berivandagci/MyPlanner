@@ -73,8 +73,8 @@ struct InsightsView: View {
                     .font(.headline)
                     .foregroundStyle(PlannerStyle.sage)
                     .accessibilityAddTraits(.isHeader)
-                LabeledContent("Current streak", value: "\(streak.current) days")
-                LabeledContent("Longest streak", value: "\(streak.best) days")
+                statRow("Current streak", value: "\(streak.current) days")
+                statRow("Longest streak", value: "\(streak.best) days")
                 Divider()
                 monthNavigation
                 Text("Planned on \(plannedCount) days")
@@ -131,13 +131,13 @@ struct InsightsView: View {
     private var taskCard: some View {
         PlannerCard {
                 DisclosureGroup("Task overview", isExpanded: $showTasks) {
-                    LabeledContent("Open tasks", value: "\(openCount)")
-                    LabeledContent("Completed this week", value: "\(weekCompleted)")
+                    statRow("Open tasks", value: "\(openCount)")
+                    statRow("Completed this week", value: "\(weekCompleted)")
                     if !topCategories.isEmpty {
                         Text("Most used categories")
                             .font(.subheadline.weight(.medium))
                         ForEach(topCategories) { item in
-                            LabeledContent(item.category.name, value: "\(item.count)")
+                            statRow(item.category.name, value: "\(item.count)")
                         }
                     }
                 }
@@ -145,20 +145,50 @@ struct InsightsView: View {
     }
 
     private var monthNavigation: some View {
-        HStack {
-            Button { changeMonth(-1) } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+        Group {
+            if dynamicTypeSize >= .xxxLarge {
+                Text(monthTitle).font(.headline)
+                HStack {
+                    previousMonthButton
+                    Spacer()
+                    nextMonthButton
+                }
+            } else {
+                HStack {
+                    previousMonthButton
+                    Spacer()
+                    Text(monthTitle).font(.headline)
+                    Spacer()
+                    nextMonthButton
+                }
             }
-            .accessibilityLabel("Previous month")
-            Spacer()
-            Text(monthTitle).font(.headline)
-            Spacer()
-            Button { changeMonth(1) } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Next month")
-            .disabled(isCurrentMonth)
         }
+    }
+
+    @ViewBuilder private func statRow(_ title: String, value: String) -> some View {
+        if dynamicTypeSize >= .xxxLarge {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).foregroundStyle(PlannerStyle.secondaryText)
+                Text(value)
+            }
+        } else {
+            LabeledContent(title, value: value)
+        }
+    }
+
+    private var previousMonthButton: some View {
+        Button { changeMonth(-1) } label: {
+            Image(systemName: "chevron.left").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Previous month")
+    }
+
+    private var nextMonthButton: some View {
+        Button { changeMonth(1) } label: {
+            Image(systemName: "chevron.right").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Next month")
+        .disabled(isCurrentMonth)
     }
 
     private func changeMonth(_ amount: Int) {
@@ -190,7 +220,7 @@ struct InsightsView: View {
 
     private var rhythmGrid: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if dynamicTypeSize >= .xxxLarge {
                 ForEach(monthCells.compactMap { $0 }.filter { $0 <= PlanningDay.key() }, id: \.self) { day in
                     let outcome = monthEvaluations.first(where: { $0.day == day }).flatMap { DayOutcome(rawValue: $0.outcome) }
                     Button {

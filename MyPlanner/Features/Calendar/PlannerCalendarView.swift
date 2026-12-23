@@ -85,23 +85,26 @@ struct PlannerCalendarView: View {
             .pickerStyle(.segmented)
 
             PlannerCard {
-                HStack {
-                    Button { shift(-1) } label: {
-                        Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                if dynamicTypeSize >= .xxxLarge {
+                    Text(periodTitle).font(.headline).accessibilityAddTraits(.isHeader)
+                    HStack {
+                        previousButton
+                        Spacer()
+                        nextButton
                     }
-                    .accessibilityLabel("Previous period")
-                    Spacer()
-                    Text(periodTitle)
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button { shift(1) } label: {
-                        Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                } else {
+                    HStack {
+                        previousButton
+                        Spacer()
+                        Text(periodTitle)
+                            .font(.headline)
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        nextButton
                     }
-                    .accessibilityLabel("Next period")
                 }
-                if dynamicTypeSize.isAccessibilitySize {
+                if dynamicTypeSize >= .xxxLarge {
                     ForEach(cells.compactMap { $0 }, id: \.self) { day in
                         Button {
                             selected = day
@@ -149,10 +152,14 @@ struct PlannerCalendarView: View {
                 Text("\(entries.filter { $0.day == selected }.count) task associations")
                     .font(.subheadline)
                     .foregroundStyle(PlannerStyle.secondaryText)
-                HStack {
-                    Button("Open day") { route = .day(selected) }
-                    Spacer()
-                    Button("Quick add", systemImage: "plus") { route = .add(selected) }
+                if dynamicTypeSize >= .xxxLarge {
+                    VStack(alignment: .leading, spacing: 12) { dayActions }
+                } else {
+                    HStack {
+                        Button("Open day") { route = .day(selected) }
+                        Spacer()
+                        Button("Quick add", systemImage: "plus") { route = .add(selected) }
+                    }
                 }
             }
         }
@@ -163,6 +170,25 @@ struct PlannerCalendarView: View {
             case let .add(day): TaskEditor(route: .create(day: day, detailed: false))
             }
         }
+    }
+
+    private var previousButton: some View {
+        Button { shift(-1) } label: {
+            Image(systemName: "chevron.left").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Previous period")
+    }
+
+    private var nextButton: some View {
+        Button { shift(1) } label: {
+            Image(systemName: "chevron.right").frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Next period")
+    }
+
+    @ViewBuilder private var dayActions: some View {
+        Button("Open day") { route = .day(selected) }
+        Button("Quick add", systemImage: "plus") { route = .add(selected) }
     }
 
     private func shift(_ amount: Int) {

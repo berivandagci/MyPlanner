@@ -52,12 +52,18 @@ struct TasksView: View {
                     Button("Clear") { filters = TaskFilters() }
                 }
             }
-            HStack {
-                Button("Quick add", systemImage: "plus") { route = .create(day: nil, detailed: false) }
-                Spacer()
-                Button("Detailed entry") { route = .create(day: nil, detailed: true) }
+            if dynamicTypeSize >= .xxxLarge {
+                VStack(alignment: .leading, spacing: 12) { captureButtons }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        quickAddButton.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 12)
+                        detailedButton.fixedSize(horizontal: true, vertical: false)
+                    }
+                    VStack(alignment: .leading, spacing: 12) { captureButtons }
+                }
             }
-            .font(.subheadline.weight(.medium))
 
             switch section {
             case .inbox:
@@ -118,6 +124,21 @@ struct TasksView: View {
 
     private func sorted(_ tasks: [PlannerTask]) -> [PlannerTask] {
         tasks.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    private var quickAddButton: some View {
+        Button("Quick add", systemImage: "plus") { route = .create(day: nil, detailed: false) }
+            .font(.subheadline.weight(.medium))
+    }
+
+    private var detailedButton: some View {
+        Button("Detailed entry") { route = .create(day: nil, detailed: true) }
+            .font(.subheadline.weight(.medium))
+    }
+
+    @ViewBuilder private var captureButtons: some View {
+        quickAddButton
+        detailedButton
     }
 
     private var sectionPicker: some View {
@@ -256,6 +277,7 @@ private struct TaskFilterSheet: View {
 }
 
 struct EarlierTaskReview: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(PlannerFeedback.self) private var feedback
@@ -283,15 +305,17 @@ struct EarlierTaskReview: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        HStack {
-                            Button("Today") { move(task, to: PlanningDay.key()) }
-                            Spacer()
-                            Button("Choose date") { rescheduling = task }
-                            Spacer()
-                            Button("Inbox") { move(task, to: nil) }
+                        if dynamicTypeSize >= .xxxLarge {
+                            VStack(alignment: .leading, spacing: 12) { actions(for: task) }
+                        } else {
+                            HStack {
+                                Button("Today") { move(task, to: PlanningDay.key()) }
+                                Spacer()
+                                Button("Choose date") { rescheduling = task }
+                                Spacer()
+                                Button("Inbox") { move(task, to: nil) }
+                            }
                         }
-                        .buttonStyle(.borderless)
-                        .font(.subheadline)
                     }
                     .padding(.vertical, 6)
                 }
@@ -307,6 +331,12 @@ struct EarlierTaskReview: View {
 
     private func move(_ task: PlannerTask, to day: String?) {
         feedback.perform { try TaskService(context: context).schedule(taskID: task.id, day: day) }
+    }
+
+    @ViewBuilder private func actions(for task: PlannerTask) -> some View {
+        Button("Today") { move(task, to: PlanningDay.key()) }
+        Button("Choose date") { rescheduling = task }
+        Button("Inbox") { move(task, to: nil) }
     }
 }
 

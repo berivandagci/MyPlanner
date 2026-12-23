@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct TaskRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var context
     @Environment(PlannerFeedback.self) private var feedback
     let task: PlannerTask
@@ -14,7 +15,35 @@ struct TaskRow: View {
     private var service: TaskService { TaskService(context: context) }
 
     var body: some View {
-        HStack(spacing: 12) {
+        Group {
+            if dynamicTypeSize >= .xxxLarge {
+                VStack(alignment: .leading, spacing: 4) {
+                    titleButton
+                    HStack {
+                        completionButton
+                        Spacer(minLength: 0)
+                        actionsMenu
+                    }
+                }
+            } else {
+                HStack(spacing: 12) {
+                    completionButton
+                    titleButton
+                    actionsMenu
+                }
+            }
+        }
+        .confirmationDialog("Delete this task?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete task", role: .destructive) {
+                feedback.perform { try service.delete(taskID: task.id) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Historical planning entries will be kept.")
+        }
+    }
+
+    private var completionButton: some View {
             Button {
                 if feedback.perform({ try service.setCompleted(!task.isCompleted, taskID: task.id) }),
                    task.isCompleted {
@@ -30,12 +59,16 @@ struct TaskRow: View {
             .accessibilityLabel(task.isCompleted ? "Reopen \(task.title)" : "Complete \(task.title)")
             .accessibilityValue(task.isCompleted ? "Completed" : "Not completed")
             .accessibilityHint(task.isCompleted ? "Marks this task as open." : "Marks this task as completed.")
+    }
 
+    private var titleButton: some View {
             Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(task.title)
                         .foregroundStyle(PlannerStyle.text)
                         .strikethrough(task.isCompleted)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                     if showPlannedDay, let day = task.plannedDay {
                         Text(PlanningDay.label(for: day))
                             .font(.caption)
@@ -57,7 +90,9 @@ struct TaskRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens task details")
+    }
 
+    private var actionsMenu: some View {
             Menu {
                 Button("Edit", systemImage: "pencil", action: onEdit)
                 if let priorityAction {
@@ -75,14 +110,5 @@ struct TaskRow: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel("Task actions")
-        }
-        .confirmationDialog("Delete this task?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete task", role: .destructive) {
-                feedback.perform { try service.delete(taskID: task.id) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Historical planning entries will be kept.")
-        }
     }
 }

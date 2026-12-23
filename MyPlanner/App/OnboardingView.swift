@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onFinish: () -> Void
     @State private var page = 0
 
@@ -48,17 +49,17 @@ struct OnboardingView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Page \(page + 1) of \(pages.count)")
-            HStack {
-                if page > 0 {
-                    Button("Back") { page -= 1 }
-                        .buttonStyle(.bordered)
+            if dynamicTypeSize >= .xxxLarge {
+                VStack(alignment: .leading, spacing: 12) {
+                    nextButton
+                    if page > 0 { backButton }
                 }
-                Spacer()
-                Button(page == pages.count - 1 ? "Open Today" : page == 0 ? "Get started" : "Continue") {
-                    if page == pages.count - 1 { onFinish() } else { page += 1 }
+            } else {
+                HStack {
+                    if page > 0 { backButton }
+                    Spacer()
+                    nextButton
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(PlannerStyle.onSage)
             }
             }
             .frame(minHeight: max(0, geometry.size.height - 56))
@@ -71,5 +72,18 @@ struct OnboardingView: View {
         .background(PlannerStyle.background.ignoresSafeArea())
         .tint(PlannerStyle.sage)
         .interactiveDismissDisabled()
+    }
+
+    private var backButton: some View {
+        Button("Back") { page -= 1 }
+            .buttonStyle(.bordered)
+    }
+
+    private var nextButton: some View {
+        Button(page == pages.count - 1 ? "Open Today" : page == 0 ? "Get started" : "Continue") {
+            if page == pages.count - 1 { onFinish() } else { page += 1 }
+        }
+        .buttonStyle(.borderedProminent)
+        .foregroundStyle(PlannerStyle.onSage)
     }
 }

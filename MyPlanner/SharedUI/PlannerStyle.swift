@@ -30,24 +30,26 @@ enum PlannerStyle {
 }
 
 struct PlannerCard<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
+            .padding(dynamicTypeSize.isAccessibilitySize ? 12 : 18)
             .background(PlannerStyle.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 
 struct PlannerPage<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) { content }
                 .frame(maxWidth: 640, alignment: .leading)
-                .padding(20)
+                .padding(dynamicTypeSize.isAccessibilitySize ? 12 : 20)
                 .frame(maxWidth: .infinity)
         }
         .foregroundStyle(PlannerStyle.text)

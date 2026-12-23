@@ -76,14 +76,10 @@ struct TodayView: View {
                     Text("Review them when you’re ready.")
                         .font(.subheadline)
                         .foregroundStyle(PlannerStyle.secondaryText)
-                    HStack {
-                        Button("Review tasks") { reviewingEarlier = true }
-                            .buttonStyle(.bordered)
-                        Button("Later") {
-                            guard let preference = preferences.first else { return }
-                            preference.deferredReviewDay = currentDay
-                            feedback.perform { try context.save() }
-                        }
+                    if dynamicTypeSize >= .xxxLarge {
+                        VStack(alignment: .leading, spacing: 12) { reviewActions }
+                    } else {
+                        HStack { reviewActions }
                     }
                 }
             }
@@ -187,6 +183,16 @@ struct TodayView: View {
         }
         .buttonStyle(.borderedProminent)
         .foregroundStyle(PlannerStyle.onSage)
+    }
+
+    @ViewBuilder private var reviewActions: some View {
+        Button("Review tasks") { reviewingEarlier = true }
+            .buttonStyle(.bordered)
+        Button("Later") {
+            guard let preference = preferences.first else { return }
+            preference.deferredReviewDay = currentDay
+            feedback.perform { try context.save() }
+        }
     }
 
     private var optionsMenu: some View {

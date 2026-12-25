@@ -1,10 +1,3 @@
-//
-//  AuthService.swift
-//  MyPlanner
-//
-//  Created by beri on 25.12.2026.
-//
-
 
 import Foundation
 import Supabase
@@ -36,6 +29,16 @@ final class AuthService {
         try await client.auth.signIn(
             email: email,
             password: password
+        )
+    }
+
+    func signOut() async throws {
+        try await client.auth.signOut()
+    }
+
+    func resetPassword(email: String) async throws {
+        try await client.auth.resetPasswordForEmail(
+            email
         )
     }
 }

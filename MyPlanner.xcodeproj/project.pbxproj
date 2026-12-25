@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -66,6 +66,10 @@
 		E40DB09DAB9731656DEA3766 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		E9147480A9F2C729BCD08A15 /* PlannerTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerTask.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C1BFF5D030DF022C004C1326 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		E2AA269EB967A8853A258BFA /* Frameworks */ = {
@@ -141,6 +145,7 @@
 		BDDBABAA3CE971020601F35F /* MyPlanner */ = {
 			isa = PBXGroup;
 			children = (
+				C1BFF5D030DF022C004C1326 /* Views */,
 				C1E6A25430DEAFB6006DE1E0 /* SupabaseConfig.swift */,
 				C1E6A25930DEB09B006DE1E0 /* Secrets.xcconfig */,
 				13C4608B5138EBE9B3A45A55 /* App */,
@@ -223,6 +228,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C1BFF5D030DF022C004C1326 /* Views */,
 			);
 			name = MyPlanner;
 			productName = MyPlanner;

@@ -1,9 +1,3 @@
-//
-//  AuthViewModel.swift
-//  MyPlanner
-//
-//  Created by beri on 25.12.2026.
-//
 
 import Foundation
 import Supabase
@@ -26,12 +20,26 @@ final class AuthViewModel {
             isAuthenticated = change.session != nil
         }
     }
+
     func signIn(email: String, password: String) async throws {
         try await authService.signIn(
             email: email,
             password: password
         )
     }
-    
-}
 
+    func signUp(email: String, password: String) async throws {
+        try await authService.signUp(
+            email: email,
+            password: password
+        )
+    }
+
+    func signOut() async throws {
+        try await authService.signOut()
+    }
+
+    func resetPassword(email: String) async throws {
+        try await authService.resetPassword(email: email)
+    }
+}

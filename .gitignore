@@ -13,3 +13,5 @@ xcuserdata/
 
 # macOS metadata
 .DS_Store
+Secrets.xcconfig
+MyPlanner/Secrets.xcconfig

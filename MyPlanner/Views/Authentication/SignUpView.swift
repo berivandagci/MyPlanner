@@ -1,20 +1,15 @@
-//
-//  SignUpView.swift
-//  MyPlanner
-//
-//  Created by beri on 25.12.2026.
-//
 
 import SwiftUI
 
 struct SignUpView: View {
+    @Bindable var viewModel: AuthViewModel
+
+    var onLogin: () -> Void
+
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var isPasswordVisible = false
-
-    var onSignUp: (String, String) -> Void
-    var onLogin: () -> Void
 
     private var passwordsMatch: Bool {
         password == confirmPassword
@@ -91,27 +86,47 @@ struct SignUpView: View {
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
+
+                    if let error = viewModel.errorMessage {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
                 }
 
                 VStack(spacing: 16) {
                     Button {
-                        onSignUp(
-                            email.trimmingCharacters(in: .whitespacesAndNewlines),
-                            password
-                        )
+                        Task {
+                            do {
+                                try await viewModel.signUp(
+                                    email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    password: password
+                                )
+                            } catch {
+                                // Error is displayed through the ViewModel.
+                            }
+                        }
                     } label: {
-                        Text("Create Account")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color(red: 0.45, green: 0.58, blue: 0.49))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                        HStack {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Text("Create Account")
+                            }
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(red: 0.45, green: 0.58, blue: 0.49))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                     .disabled(
-                        email.isEmpty ||
+                        email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                         password.isEmpty ||
-                        !passwordsMatch
+                        !passwordsMatch ||
+                        viewModel.isLoading
                     )
 
                     HStack(spacing: 5) {

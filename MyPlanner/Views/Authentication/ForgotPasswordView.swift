@@ -1,17 +1,13 @@
-//
-//  ForgotPasswordView.swift
-//  MyPlanner
-//
-//  Created by beri on 25.12.2026.
-//
 
 import SwiftUI
 
 struct ForgotPasswordView: View {
-    @State private var email = ""
+    @Bindable var viewModel: AuthViewModel
 
-    var onResetPassword: (String) -> Void
     var onBackToLogin: () -> Void
+
+    @State private var email = ""
+    @State private var successMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -46,20 +42,51 @@ struct ForgotPasswordView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
 
-                Button {
-                    onResetPassword(
-                        email.trimmingCharacters(in: .whitespacesAndNewlines)
-                    )
-                } label: {
-                    Text("Send Reset Link")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color(red: 0.45, green: 0.58, blue: 0.49))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                if let success = successMessage {
+                    Text(success)
+                        .font(.footnote)
+                        .foregroundStyle(.green)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Button {
+                    Task {
+                        do {
+                            try await viewModel.resetPassword(
+                                email: email.trimmingCharacters(in: .whitespacesAndNewlines)
+                            )
+                            successMessage = "If an account exists for this email, a reset link will be sent."
+                        } catch {
+                            // Error is displayed through the ViewModel.
+                        }
+                    }
+                } label: {
+                    HStack {
+                        if viewModel.isLoading {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("Send Reset Link")
+                        }
+                    }
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color(red: 0.45, green: 0.58, blue: 0.49))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                }
+                .disabled(
+                    email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                    viewModel.isLoading
+                )
 
                 Button("Back to Sign In") {
                     onBackToLogin()

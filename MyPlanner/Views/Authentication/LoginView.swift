@@ -1,21 +1,16 @@
-//
-//  LoginView.swift
-//  MyPlanner
-//
-//  Created by beri on 25.12.2026.
-//
 
 import SwiftUI
 
 struct LoginView: View {
-    @State private var email = ""
-    @State private var password = ""
-    @State private var isPasswordVisible = false
+    @Bindable var viewModel: AuthViewModel
 
-    var onLogin: (String, String) -> Void
     var onSignUp: () -> Void
     var onForgotPassword: () -> Void
     var onContinueAsGuest: () -> Void
+
+    @State private var email = ""
+    @State private var password = ""
+    @State private var isPasswordVisible = false
 
     var body: some View {
         NavigationStack {
@@ -86,21 +81,48 @@ struct LoginView: View {
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                     }
+
+                    if let error = viewModel.errorMessage {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 VStack(spacing: 16) {
                     Button {
-                        onLogin(email.trimmingCharacters(in: .whitespacesAndNewlines), password)
+                        Task {
+                            do {
+                                try await viewModel.signIn(
+                                    email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    password: password
+                                )
+                            } catch {
+                                // Error is displayed through the ViewModel.
+                            }
+                        }
                     } label: {
-                        Text("Sign In")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color(red: 0.45, green: 0.58, blue: 0.49))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                        HStack {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Text("Sign In")
+                            }
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(red: 0.45, green: 0.58, blue: 0.49))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
-                    .disabled(email.isEmpty || password.isEmpty)
+                    .disabled(
+                        email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                        password.isEmpty ||
+                        viewModel.isLoading
+                    )
 
                     HStack(spacing: 5) {
                         Text("Don't have an account?")
